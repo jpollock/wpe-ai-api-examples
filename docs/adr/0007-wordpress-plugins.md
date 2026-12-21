@@ -153,3 +153,29 @@ Every request goes through `aiex_site_post()` / `aiex_site_post_raw()` with one 
 - **A lower cap, such as 3 minutes.** Rejected: short clips are just as slow, so a lower cap buys no reliability.
 
 Decisions (maintainer, 2026-12-20): agreed.
+
+## Amendment 3 (2026-12-21, agreed by the maintainer): plugin headers and checks before a release
+Status: Accepted (2026-12-21, maintainer)
+
+### Context
+WordPress reads the plugin header to decide whether a plugin can run and where its updates come from. The headers say `Requires PHP: 8.1` but not the minimum WordPress version, which the READMEs give. With no `Update URI`, a WordPress.org plugin published later under the same folder name would be offered to these sites as an update. No plugin has been through WordPress's Plugin Check.
+
+### Decision
+1. **Headers.** Each plugin header adds:
+   - `Requires at least:` `6.9` for alt-text-sweep and recording-to-post, `7.1` for both campaign plugins, matching their READMEs;
+   - `Update URI: false`, so WordPress never offers an update from WordPress.org.
+
+   The rest stays as it is: no `Author`, `Plugin URI` or `Author URI` (Decision, Code), `License: MIT` (ADR 0001, Amendment 3).
+2. **A header test.** `test/repo-checks.test.mjs` checks the four headers: `Plugin Name`, the same `Version` in all four, the `Requires at least` values above, `Requires PHP: 8.1`, `License: MIT`, `Update URI: false`, and no `Author`, `Plugin URI` or `Author URI`.
+3. **Plugin Check before the first release.** Each zip is installed on a scratch site and run through WordPress's Plugin Check, with the maintainer's OK for that site. Errors are fixed before the release. Each warning is either fixed or listed, with the reason it stays, in the release notes. After the first release, Plugin Check runs again before any release that changes plugin code.
+
+### Consequences
+- WordPress refuses to activate a plugin on a version it doesn't support, instead of failing at run time.
+- The plugins never receive an update from WordPress.org.
+- Plugin Check runs by hand, not in CI. That's enough at four plugins.
+
+### Alternatives considered
+- **Plugin Check in CI.** Rejected for now: it needs a WordPress install in the runner, which is heavier than the plugins themselves. Worth revisiting if contributions grow.
+- **An `Update URI` pointing at the GitHub releases.** Rejected: WordPress would then expect an update server behind it, which the repo doesn't run.
+
+Decisions (maintainer, 2026-12-21): agreed.

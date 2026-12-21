@@ -208,3 +208,49 @@ Amendment 3 put the copyright with the maintainer. The examples are written for 
 
 Decisions (maintainer, 2026-12-21): agreed.
 
+## Amendment 5 (2026-12-21, agreed by the maintainer): plugin zips and releases
+Status: Accepted (2026-12-21, maintainer)
+
+### Context
+A WordPress user installs a plugin by uploading a zip whose top folder is the plugin. The repo offers no such zip: GitHub's download is the whole repo, which WordPress rejects. Copying folders needs file access to the site, and three plugin folders share the name `wp-plugin/`, so copying two without renaming merges them.
+
+### Decision
+1. **Files added:**
+   ```
+   ai-api-examples/
+     scripts/plugin-zips.mjs        builds one installable zip per plugin into dist/plugins/
+     test/plugin-zips.test.mjs      zip names, top folders, contents, no test/ folders, versions match
+     .github/workflows/release.yml  on a v* tag: run the tests, build the zips, create the GitHub release
+   ```
+   `.gitignore` adds `dist/`. `package.json` adds the script `"plugin-zips": "node scripts/plugin-zips.mjs"`.
+2. **The script.** Plain Node 22, no dependencies and no system `zip`: entries are compressed with `zlib.deflateRawSync`, with its own CRC-32 table. It writes four zips:
+
+   | Zip | Top folder | Built from |
+   |---|---|---|
+   | `alt-text-sweep.zip` | `alt-text-sweep/` | `alt-text-sweep/wp-plugin/` |
+   | `recording-to-post.zip` | `recording-to-post/` | `recording-to-post/wp-plugin/` |
+   | `campaign-page.zip` | `campaign-page/` | `campaign-page/wp-plugin/` |
+   | `campaign-page-block.zip` | `campaign-page-block/` | `campaign-page/block-editor/` |
+
+   Each zip holds the folder's files except `test/` and dotfiles. The top folder names are the ones the READMEs already give for copying.
+3. **Releases.**
+   - One version for all four plugins. A release tag is `vX.Y.Z`, and every plugin's `Version` header must equal it. The workflow fails if they differ.
+   - The workflow runs on a pushed `v*` tag only. It runs `npm test`, builds the zips and creates the release with `gh release create`, attaching the four zips. Its token has `contents: write` and nothing else.
+   - Actions are `actions/checkout` and `actions/setup-node`, each pinned to a full commit SHA. No other third-party actions.
+   - A release is publishing: the maintainer pushes the tag, and only after agreeing to that release.
+4. **README install route.** Each plugin's Install section leads with: download the zip from the repo's Releases page, then in wp-admin choose **Plugins > Add New > Upload Plugin**. Copying the folder (with the rename) stays as the second route, for developers. The README change lands in the commit that is tagged for the first release.
+
+### Consequences
+- Anyone can install a plugin from wp-admin with no file access.
+- The zips aren't in git; each release rebuilds them from the tagged commit.
+- A release can't ship plugins whose versions disagree with the tag.
+
+### Alternatives considered
+- **Commit the zips.** Rejected: binary files in git go stale against the source and bloat every clone.
+- **A third-party release action.** Rejected: more supply-chain risk than `gh`, which the runner already has.
+- **System `zip`.** Rejected: not on every machine, and its output differs between platforms. Node's `zlib` is everywhere the repo already runs.
+- **A version per plugin.** Rejected for now: four plugins released together are easier to follow. It can change when one plugin moves faster than the rest.
+- **List the plugins on WordPress.org.** Out of scope: they run only on WP Engine sites with AI turned on, and a listing has its own review and support.
+- **Run the tests on every push and pull request too.** Worth doing for outside contributions, but a separate decision.
+
+Decisions (maintainer, 2026-12-21): agreed.

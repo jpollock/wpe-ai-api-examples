@@ -17,6 +17,8 @@ const HOST_ALLOW = new Set([
   'fonts.googleapis.com', 'fonts.gstatic.com', 'slack.com', 'api.slack.com', '127.0.0.1', 'localhost',
   // ADR 0004 Amendment 4: the reserved example domains. github.com and my.wpengine.com are narrowed below (Amendment 5).
   'example.com', 'example.net', 'example.org',
+  // The public plugin directory, named in ADR 0001 Amendment 5 and ADR 0007 Amendment 3.
+  'wordpress.org',
 ]);
 // ADR 0004 Amendment 5, Decision 7: a github.com path must be this repo's; my.wpengine.com takes no path. A bare
 // mention of either host, with no path, links nowhere and passes. The SSH form (`github.com:owner/repo`) counts as a path.
