@@ -1,0 +1,84 @@
+{
+  "id": "campaign",
+  "repoDir": "campaign-page",
+  "title": "Draft an on-brand campaign page with its hero image",
+  "short": "A marketer describes a campaign; the editor fills in a page and a hero image, ready for approval.",
+  "say": "A marketer types what the campaign is about and gets a first-draft page with a hero image in the block editor, then sends it for approval like any other page.",
+  "who": [
+    "brand"
+  ],
+  "places": [
+    "editor",
+    "admin"
+  ],
+  "creds": [
+    "site"
+  ],
+  "credBy": {
+    "editor": [
+      "site"
+    ],
+    "admin": [
+      "site"
+    ]
+  },
+  "caps": [
+    "chat",
+    "image"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Blocked for personal sign-in; works with an API key on the brand's server."
+    ]
+  ],
+  "ifAsk": [
+    "Can it run on the brand's own domain, outside wp-admin?",
+    "Yes, if the brand's server holds an API key. What it can't do there is have each person sign in with their WP Engine account."
+  ],
+  "agentic": [
+    [
+      "multistep",
+      "Writes the copy, then generates a hero image that matches it."
+    ],
+    [
+      "imagegen",
+      "Creates the hero image from the campaign description."
+    ],
+    [
+      "hitl",
+      "Send for approval sets the page to Pending Review, and an editor publishes it."
+    ]
+  ],
+  "code": {
+    "editor": "campaign-page/block-editor/block.js",
+    "admin": "campaign-page/wp-plugin/campaign-draft.php"
+  },
+  "illustrative": {},
+  "demo": [
+    {
+      "surface": "editor",
+      "cap": "<b>The marketer describes the campaign</b> in a block in the editor.",
+      "beats": [
+        "<div class=\"prompt\">Spring paddle sale: 20% off kayaks, family-friendly, ends April 30</div>"
+      ]
+    },
+    {
+      "surface": "editor",
+      "cap": "<b>A draft page appears</b> with a headline, copy and a generated hero image, in the brand's voice.",
+      "beats": [
+        "<div class=\"etitle\">Get out on the water this spring</div>",
+        "<div class=\"hero\"></div>",
+        "<p style=\"margin:0;font-size:13px\">Twenty percent off every kayak until April 30. Bring the whole family: our touring doubles fit two adults and a kid.</p>"
+      ]
+    },
+    {
+      "surface": "editor",
+      "cap": "<b>Send for approval</b> sets the page to Pending Review in the site's normal workflow.",
+      "beats": [
+        "<div class=\"notice\"><span class=\"ok\">Submitted for review</span> Status: Pending Review.</div>"
+      ]
+    }
+  ]
+}

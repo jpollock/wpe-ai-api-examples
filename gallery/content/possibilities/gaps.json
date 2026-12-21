@@ -1,0 +1,114 @@
+{
+  "id": "gaps",
+  "repoDir": "content-gaps",
+  "title": "Find what a site can't answer, then fill the gaps",
+  "short": "A monthly brief ranks the questions a site's content can't answer; the owner answers them in a page on the agency's computer.",
+  "say": "Every month the agency sees which questions each client's site can't answer. The site owner closes the gaps by answering in a page on the agency's computer, by voice or typing, and the bot uses their answers straight away.",
+  "who": [
+    "agency"
+  ],
+  "places": [
+    "script",
+    "node"
+  ],
+  "creds": [
+    "key"
+  ],
+  "credBy": {
+    "script": [
+      "key"
+    ],
+    "node": [
+      "key"
+    ]
+  },
+  "caps": [
+    "kb",
+    "chat",
+    "agents"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Knowledge base search always returns something, so the app needs a second model to judge whether the answer is really there."
+    ],
+    [
+      "Limit",
+      "Matching a site to its knowledge by URL can return an old collection; check the mapping once at setup."
+    ]
+  ],
+  "ifAsk": [
+    "How do you know the site really answered?",
+    "A second model checks each answer, because knowledge search always returns something."
+  ],
+  "agentic": [
+    [
+      "grounding",
+      "Asks each site's own knowledge the questions visitors ask."
+    ],
+    [
+      "judge",
+      "Decides whether the site really answered, not just returned something."
+    ],
+    [
+      "autonomy",
+      "Runs monthly and writes the brief on its own."
+    ],
+    [
+      "agent",
+      "The owner page's chat is a hosted agent that remembers what they've already answered."
+    ],
+    [
+      "hitl",
+      "The owner's own words become the bot's answer."
+    ],
+    [
+      "fanout",
+      "One run covers every site the API key's account can see."
+    ]
+  ],
+  "code": {
+    "script": "content-gaps/cli/content-gaps.mjs",
+    "node": "content-gaps/server/server.mjs"
+  },
+  "illustrative": {
+    "script": "// The API key reaches the REST API: chat, agents, images, speech.\nconst res = await fetch('https://api.ai.wpengine.com/v1/chat/completions', {\n  method: 'POST',\n  headers: {\n    Authorization: `Bearer ${process.env.AI_API_KEY}`,\n    'Content-Type': 'application/json',\n  },\n  body: JSON.stringify({\n    model,   // pick one from GET /v1/models\n    messages: [{ role: 'user', content: \"Do you take Medicare for patch testing?\" }],\n  }),\n});",
+    "node": "// A server outside WordPress: an API key from the portal, kept in an env var.\nconst res = await fetch('https://api.ai.wpengine.com/v1/chat/completions', {\n  method: 'POST',\n  headers: {\n    Authorization: `Bearer ${process.env.AI_API_KEY}`,\n    'Content-Type': 'application/json',\n  },\n  body: JSON.stringify({\n    model,   // pick one from GET /v1/models\n    messages: [{ role: 'user', content: \"Do you take Medicare for patch testing?\" }],\n  }),\n});"
+  },
+  "demo": [
+    {
+      "surface": "term",
+      "cap": "<b>A monthly job</b> asks each client site the questions its visitors ask, and checks which ones the site can answer.",
+      "beats": [
+        "<span class=\"p\">$</span> node content-gaps.mjs --month 2026-12 --all",
+        "<span class=\"d\">Asking 40 visitor questions on 12 sites…</span>",
+        "<span class=\"h\">summitderm.example</span>  7 not answered",
+        "  1. Do you take Medicare for patch testing?",
+        "  2. How long is recovery after Mohs surgery?",
+        "<span class=\"h\">cedarvale.example</span>   3 not answered",
+        "<span class=\"d\">Brief written: gaps-2026-12.md</span>"
+      ],
+      "runs": "content-gaps/cli/content-gaps.mjs --month --all"
+    },
+    {
+      "surface": "phone",
+      "cap": "<b>The site owner gets the open questions</b> in a page on the agency's computer and answers in their own words.",
+      "beats": [
+        "<div class=\"ptop\">Teach your website</div>",
+        "<div class=\"bub them\">Visitors asked: \"Do you take Medicare for patch testing?\" What should the site say?</div>",
+        "<div class=\"bub me\">Yes, we accept Medicare Part B for patch testing.</div>",
+        "<div class=\"bub them\">Saved. The bot will use this answer. 6 questions left this month.</div>"
+      ]
+    },
+    {
+      "surface": "phone",
+      "cap": "<b>Check the bot before the page closes.</b> Ask a visitor's question and the bot answers in the owner's words.",
+      "beats": [
+        "<div class=\"ptop\">Check the bot</div>",
+        "<div class=\"bub me\">Do you take Medicare for patch testing?</div>",
+        "<div class=\"bub them\">Yes, we accept Medicare Part B for patch testing.</div>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "slack",
+  "repoDir": "slack-answers",
+  "title": "Answer staff questions from site content in Slack",
+  "short": "Staff ask in Slack and get answers drawn from the company site, with the source page.",
+  "say": "Staff ask a question in Slack and get an answer from the company's own site, with a link to the page it came from.",
+  "who": [
+    "brand",
+    "dev"
+  ],
+  "places": [
+    "bot"
+  ],
+  "creds": [
+    "key"
+  ],
+  "credBy": {
+    "bot": [
+      "key"
+    ]
+  },
+  "caps": [
+    "kb",
+    "agents"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Matching a site to its knowledge by URL can return an old collection; check the mapping once at setup."
+    ]
+  ],
+  "ifAsk": [
+    "How does the bot know which site to answer from?",
+    "It matches the site to its knowledge by URL. Check that once at setup, because it can pick up an old collection."
+  ],
+  "agentic": [
+    [
+      "agent",
+      "Each Slack thread is a conversation with a hosted agent, so follow-ups keep context."
+    ],
+    [
+      "grounding",
+      "Answers come from the company site, with the source page when the answer cites one."
+    ]
+  ],
+  "code": {
+    "bot": "slack-answers/slack-bot/bot.mjs"
+  },
+  "illustrative": {},
+  "demo": [
+    {
+      "surface": "slack",
+      "cap": "<b>A sales rep asks</b> in the team channel.",
+      "beats": [
+        "<div class=\"msg\"><span class=\"av\" style=\"background:#e3b77a\"></span><div><div class=\"n\">Dana (Sales)</div><div class=\"t\">@Site answers Do we ship kayaks to Canada?</div></div></div>",
+        "<div class=\"msg\"><span class=\"av\" style=\"background:var(--action)\"></span><div><div class=\"n\">Site answers</div><div class=\"t\">Yes. Kayaks ship to Canada in 7–10 business days; duties are paid at checkout.</div><div class=\"src\">From: Shipping and returns · alpineoutfitters.example/shipping</div></div></div>"
+      ]
+    },
+    {
+      "surface": "slack",
+      "cap": "<b>Follow-ups keep the thread's context</b>, because the bot uses a conversation, not one-off questions.",
+      "beats": [
+        "<div class=\"msg\"><span class=\"av\" style=\"background:#e3b77a\"></span><div><div class=\"n\">Dana (Sales)</div><div class=\"t\">@Site answers And paddles?</div></div></div>",
+        "<div class=\"msg\"><span class=\"av\" style=\"background:var(--action)\"></span><div><div class=\"n\">Site answers</div><div class=\"t\">Paddles ship with the same terms.</div><div class=\"src\">Related: Shipping and returns · alpineoutfitters.example/shipping</div></div></div>"
+      ]
+    }
+  ]
+}

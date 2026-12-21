@@ -1,0 +1,49 @@
+# WP Engine AI API examples
+
+Working example code for the WP Engine AI API ([developer docs](https://developers.wpengine.com/)), one folder per thing you can build. Each folder stands on its own: copy it into your project, follow its README, and it runs against the live API.
+
+The examples use fictional sites only (`summitderm.example`, `cedarvale.example`, `alpineoutfitters.example`).
+
+## What's here
+
+| Folder | What it does | Where it runs |
+|---|---|---|
+| [`chatbot-tester/`](chatbot-tester/) | Tests a chatbot's answers before a client sees them: runs a set of standard questions on each chatbot model, scores the answers and shows what changed since the last run. | Script or CLI |
+| [`content-gaps/`](content-gaps/) | Finds the questions a site's content can't answer, ranks them in a monthly brief, and gives the site owner a page to answer them by voice or typing. | Script or CLI, Node app |
+| [`agency-brain/`](agency-brain/) | Indexes an agency's own runbooks and brand guides into a collection beside each client's site knowledge, then answers from both. | Script or CLI |
+| [`slack-answers/`](slack-answers/) | Answers questions in Slack from a site's knowledge base, with the source page. Each thread is one conversation. | Slack bot |
+| [`alt-text-sweep/`](alt-text-sweep/) | Suggests alt text for every image that lacks it, for an editor to review and approve in bulk. Runs in wp-admin, or across many sites from a CLI. | wp-admin plugin (PHP), Script or CLI |
+| [`recording-to-post/`](recording-to-post/) | Turns an audio recording of up to 15 minutes into a draft post with a summary, tags, the transcript and a spoken summary. | wp-admin plugin (PHP) |
+| [`campaign-page/`](campaign-page/) | Drafts an on-brand campaign page and its hero image from a short brief, ready for approval. | Block editor plugin (JS), wp-admin plugin (PHP) |
+
+Inside each folder there is one subfolder per place the code runs: `wp-plugin/`, `block-editor/`, `cli/`, `server/` or `slack-bot/`.
+
+## Credentials
+
+Each place uses one credential, and the folder's README says which:
+
+- **API key:** for scripts, CLIs, servers and bots. Create one in the WP Engine User Portal under **AI → Gateways & API → API Keys**. The examples read it from `AI_API_KEY`.
+- **WordPress connection:** for WordPress plugins on a WP Engine site with AI turned on. The plugin uses the site's own connection, so there's no key to set up.
+- **Person's sign-in:** for a CLI that acts on sites as a person (the alt-text sweep CLI). It signs in through the browser.
+
+## Gallery
+
+`gallery/` builds one HTML page that walks through each example: what it does, where it runs, what it needs, and a short demo. Run `npm run build` in `gallery/`, then open `gallery/dist/possibilities.html`.
+
+## Run the tests
+
+Needs Node 22 or later, and PHP 8 for the WordPress plugin tests. The root tests need no install step.
+
+```
+npm test
+```
+
+The gallery's browser tests run separately: in `gallery/`, run `npm install`, then `npm run test:browser`.
+
+## Decisions
+
+Design decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). Read them before changing the layout or the checks.
+
+## License
+
+[MIT](LICENSE)

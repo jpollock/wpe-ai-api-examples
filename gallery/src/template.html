@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Things people build with the AI API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">WP Engine AI API <span>· what's possible</span></div>
+</header>
+
+<main>
+  <section id="showroom" aria-labelledby="a-h">
+    <div class="intro">
+      <h1 id="a-h">Things people build with the AI API</h1>
+      <p>Each one has a short demo you can watch, a one-sentence summary, and the code if you want to try it.</p>
+    </div>
+    <div class="showroom">
+      <aside class="filters" aria-label="Filter">
+        <fieldset id="f-who"><legend>Who it's for</legend></fieldset>
+        <fieldset id="f-ag"><legend>Agentic capability</legend></fieldset>
+        <fieldset id="f-place"><legend>Where the code runs</legend></fieldset>
+        <div class="credkey" id="credkey">
+          <h2 class="kh">What it needs</h2>
+        </div>
+        <div class="agkey"><p class="agsub api">Powered by the WP Engine AI API</p><p>The capability happens inside a call to the API.</p><p class="agsub app">Not from the API</p><p>The developer's code, WordPress or a scheduler does it, often calling the API along the way.</p></div>
+      </aside>
+      <div>
+        <p class="sr" id="count"></p>
+        <div class="tiles" id="tiles"></div>
+        <p class="empty" id="tiles-empty" hidden>Nothing matches those filters. Clear one to see more.</p>
+      </div>
+    </div>
+  </section>
+  <p class="footnote">Demos are scripted, not live.</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="p-title">
+  <div class="inner">
+    <button class="close" id="p-close" type="button">Close</button>
+    <div id="p-body"></div>
+  </div>
+</div>
+
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>

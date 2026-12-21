@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach your website</title>
+<link rel="stylesheet" href="/app.css">
+
+<main>
+  <h1 class="sr">Teach your website</h1>
+  <div class="phone"><div class="screen" id="screen" aria-live="polite"></div></div>
+  <form id="check" class="check">
+    <label for="visitor">Check the bot: ask it what a visitor would</label>
+    <div><input id="visitor" autocomplete="off" placeholder="Ask a question"><button>Ask</button></div>
+    <p id="reply" class="quiet" aria-live="polite"></p>
+  </form>
+</main>
+
+<script type="module" src="/app.js"></script>
+</html>

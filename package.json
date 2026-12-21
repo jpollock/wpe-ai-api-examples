@@ -1,0 +1,10 @@
+{
+  "name": "ai-api-examples",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\" \"*/cli/test/*.test.mjs\" \"*/server/test/*.test.mjs\" \"*/slack-bot/test/*.test.mjs\" \"gallery/test/*.test.mjs\""
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "CRED": {
+    "site": {
+      "short": "WordPress connection",
+      "mini": "WordPress",
+      "name": "Site token",
+      "how": "WordPress holds the site's credential. Your plugin calls through the WordPress AI Client, as the logged-in user. Nothing to store."
+    },
+    "signin": {
+      "short": "Person's sign-in",
+      "mini": "Sign-in",
+      "name": "Sign-in token",
+      "how": "A person signs in once with their WP Engine account (OAuth in the browser). The token reaches the site tools: knowledge base search and site actions (abilities), on sites that person has connected."
+    },
+    "key": {
+      "short": "API key",
+      "mini": "API key",
+      "name": "API key",
+      "how": "Created in the WP Engine portal and kept on a server. It reaches the REST API: chat, images, speech, agents and custom collections. It is refused on the site tools."
+    }
+  },
+  "PLACES": {
+    "admin": "wp-admin plugin (PHP)",
+    "editor": "Block editor plugin (JS)",
+    "script": "Script or CLI",
+    "node": "Node or headless app",
+    "bot": "Slack or Teams bot"
+  },
+  "PLACE_SUB": {
+    "admin": "Plugin code on the site",
+    "editor": "Plugin code in the browser",
+    "script": "Runs on a laptop or a schedule",
+    "node": "A server outside WordPress",
+    "bot": "Answers in the team's chat"
+  },
+  "CAPS": {
+    "kb": "Search a site's knowledge",
+    "chat": "Write, summarize and grade",
+    "image": "Images and alt text",
+    "speech": "Speech and transcription",
+    "abilities": "Act on a site",
+    "agents": "Agents and conversations",
+    "collections": "Custom knowledge"
+  },
+  "WHO": {
+    "agency": "Agencies",
+    "brand": "Brand teams",
+    "dev": "Developers"
+  },
+  "AGENT": {
+    "grounding": {
+      "name": "Grounded answers with sources",
+      "by": "api"
+    },
+    "tools": {
+      "name": "Takes actions on a site",
+      "by": "api"
+    },
+    "discovery": {
+      "name": "Finds out what a site can do",
+      "by": "api"
+    },
+    "agent": {
+      "name": "Hosted agent with memory",
+      "by": "api"
+    },
+    "vision": {
+      "name": "Understands images",
+      "by": "api"
+    },
+    "imagegen": {
+      "name": "Creates images",
+      "by": "api"
+    },
+    "voice": {
+      "name": "Hears and speaks",
+      "by": "api"
+    },
+    "judge": {
+      "name": "Checks its own answers",
+      "by": "app",
+      "src": "Your code decides, using a second model call through the API."
+    },
+    "multistep": {
+      "name": "Chains several steps",
+      "by": "app",
+      "src": "Your code passes one API call's output into the next."
+    },
+    "hitl": {
+      "name": "A person approves changes",
+      "by": "app",
+      "src": "Your app's review screen, or WordPress's own drafts and approval."
+    },
+    "autonomy": {
+      "name": "Runs on its own",
+      "by": "app",
+      "src": "A scheduler: cron, a CI job or WP-Cron."
+    },
+    "fanout": {
+      "name": "Works across many sites",
+      "by": "app",
+      "src": "Your code loops over each client site."
+    }
+  },
+  "BY": {
+    "api": "The API provides it",
+    "app": "The app builds it"
+  },
+  "GROUP": {
+    "api": {
+      "head": "Powered by the WP Engine AI API",
+      "short": "The API",
+      "none": "None."
+    },
+    "app": {
+      "head": "Not from the API",
+      "short": "Not the API",
+      "none": "None. Everything agentic here happens inside the API."
+    }
+  },
+  "STATUS_DEF": {
+    "Buildable": "Can be built today with the API as it is.",
+    "Exists": "A working version exists to show.",
+    "Needs a check": "Part of it hasn't been tested against the live API."
+  },
+  "REPO_DIR": {
+    "admin": "wp-plugin/",
+    "editor": "block-editor/",
+    "script": "cli/",
+    "node": "server/",
+    "bot": "slack-bot/"
+  },
+  "WHY": {
+    "admin": "Runs on the site as the logged-in user, through the AI Client.",
+    "editor": "The browser asks your plugin; your plugin asks the AI Client on the server.",
+    "script": "A person's sign-in token reaches the site tools. Use a fresh token for each call.",
+    "node": "An API key reaches the REST API. It never goes to the site tools or into browser code.",
+    "bot": "A bot is just a Node server with an API key."
+  },
+  "repoUrl": "https://github.com/jpollock/wpe-ai-api-examples.git"
+}

@@ -1,0 +1,8 @@
+[
+  { "question": "How long do I have to return unused gear?", "expect": "30 days from delivery, with the receipt." },
+  { "question": "Do you ship to Canada?", "expect": "Yes. Orders to Canada ship in 5 to 8 business days." },
+  { "question": "Can I rent a tent before I buy one?", "expect": "Yes. Tents can be rented for up to 7 days, and the rental fee comes off a purchase made within 14 days." },
+  { "question": "What is the warranty on your rain jackets?", "expect": "Five years against defects in materials and stitching." },
+  { "question": "Is the Ridgeline 40 backpack waterproof?", "expect": "It is water-resistant, not waterproof. It comes with a separate rain cover." },
+  { "question": "Do you sell gift cards?", "expect": "The site doesn't say" }
+]

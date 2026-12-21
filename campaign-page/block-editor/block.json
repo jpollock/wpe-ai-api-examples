@@ -1,0 +1,21 @@
+{
+  "apiVersion": 3,
+  "name": "campaign-page/brief",
+  "title": "Campaign brief",
+  "category": "widgets",
+  "icon": "megaphone",
+  "description": "Describe a campaign in a few lines and get a draft page with a hero image.",
+  "keywords": [ "campaign", "brief", "draft", "landing page" ],
+  "textdomain": "campaign-page",
+  "attributes": {
+    "brief": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "multiple": false
+  },
+  "editorScript": "campaign-page-brief-block"
+}

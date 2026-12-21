@@ -1,0 +1,12 @@
+.superpowers/
+.env
+node_modules/
+gallery/dist/
+*/cli/runs/
+*.local.*
+content-gaps/cli/gaps-*.md
+content-gaps/cli/handoff-*.json
+gaps-[0-9][0-9][0-9][0-9]-[0-9][0-9].md
+handoff-[0-9][0-9][0-9][0-9]-[0-9][0-9].json
+agency-brain/*/clients.json
+.deny.local

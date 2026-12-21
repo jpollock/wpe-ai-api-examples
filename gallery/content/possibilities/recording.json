@@ -1,0 +1,73 @@
+{
+  "id": "recording",
+  "repoDir": "recording-to-post",
+  "title": "Turn a recording into a draft post",
+  "short": "An editor uploads audio and gets a draft with a summary, tags and an audio version.",
+  "say": "An editor drops in an interview recording and gets back a ready draft: the summary, suggested tags, a transcript and a listen-to version, all inside WordPress.",
+  "who": [
+    "brand"
+  ],
+  "places": [
+    "admin"
+  ],
+  "creds": [
+    "site"
+  ],
+  "credBy": {
+    "admin": [
+      "site"
+    ]
+  },
+  "caps": [
+    "speech",
+    "chat"
+  ],
+  "status": "Exists",
+  "walls": [],
+  "ifAsk": [
+    "Does it run on the site's own connection?",
+    "Yes. It uses the site's own WordPress connection to WP Engine AI, so there is no API key to set up."
+  ],
+  "agentic": [
+    [
+      "voice",
+      "Transcribes the recording and makes the listen-to version."
+    ],
+    [
+      "multistep",
+      "Transcript, then summary, then tags, then audio: each step feeds the next."
+    ],
+    [
+      "hitl",
+      "The editor decides what gets published."
+    ]
+  ],
+  "code": {
+    "admin": "recording-to-post/wp-plugin/includes/chain.php"
+  },
+  "illustrative": {},
+  "demo": [
+    {
+      "surface": "wp",
+      "title": "Posts › From a recording",
+      "cap": "<b>The editor uploads</b> an interview recording.",
+      "beats": [
+        "<h5>New post from a recording</h5>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#c9b6f2\"></span><span class=\"alt\">founder-interview.mp3 · 14:31</span></div>",
+        "<span class=\"wpbtn\">Make a draft</span>"
+      ]
+    },
+    {
+      "surface": "wp",
+      "title": "Draft",
+      "cap": "<b>A draft comes back</b> with a summary, tags and the transcript. The editor still decides what's published.",
+      "beats": [
+        "<h5>Draft: Why we started with trails, not tents</h5>",
+        "<div class=\"wprow\"><span class=\"alt\"><b>Summary</b> The founder explains why the first product was a trail guide…</span></div>",
+        "<div class=\"wprow\"><span class=\"alt\"><b>Tags</b> founders · trails · origin story</span></div>",
+        "<div class=\"wprow\"><span class=\"alt\"><b>Transcript</b> In a collapsed block: \"We started with trails because…\"</span></div>",
+        "<div class=\"wprow\"><span class=\"alt\"><b>Spoken summary</b> ready · 0:19</span></div>"
+      ]
+    }
+  ]
+}

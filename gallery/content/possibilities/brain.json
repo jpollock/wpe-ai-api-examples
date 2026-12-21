@@ -1,0 +1,80 @@
+{
+  "id": "brain",
+  "repoDir": "agency-brain",
+  "title": "Give the AI each client's runbooks and brand guides",
+  "short": "Indexes an agency's own documents into a custom collection beside each client's site knowledge.",
+  "say": "The agency loads its runbooks, statements of work and brand guides for each client, so answers about that client draw on both the site and the agency's own notes.",
+  "who": [
+    "agency"
+  ],
+  "places": [
+    "script"
+  ],
+  "creds": [
+    "key"
+  ],
+  "credBy": {
+    "script": [
+      "key"
+    ]
+  },
+  "caps": [
+    "collections",
+    "kb",
+    "agents"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Matching a site to its knowledge by URL can return an old collection; check the mapping once at setup."
+    ]
+  ],
+  "ifAsk": [
+    "How does it know which client site goes with which documents?",
+    "It finds each client's site knowledge by its URL. Check the match once per client at setup, because it can pick up an old collection."
+  ],
+  "agentic": [
+    [
+      "grounding",
+      "Answers draw on the client's site and the agency's own documents, citing both."
+    ],
+    [
+      "multistep",
+      "Indexes documents first, then answers from them."
+    ],
+    [
+      "fanout",
+      "One collection per client, for each client listed in the agency's clients file."
+    ]
+  ],
+  "code": {
+    "script": "agency-brain/cli/agency-brain.mjs"
+  },
+  "illustrative": {},
+  "demo": [
+    {
+      "surface": "term",
+      "cap": "<b>The agency loads its documents</b> for one client into a custom collection. It reads Markdown, text and HTML files.",
+      "beats": [
+        "<span class=\"p\">$</span> node agency-brain.mjs index --client summitderm ./docs",
+        "Indexed 42 documents into <span class=\"h\">summitderm-agency</span>",
+        "<span class=\"d\">3 files skipped (only .md, .txt and .html are read).</span>",
+        "Ready."
+      ],
+      "runs": "agency-brain/cli/agency-brain.mjs index"
+    },
+    {
+      "surface": "term",
+      "cap": "<b>A question now draws on both</b>: the client's site and the agency's notes.",
+      "beats": [
+        "<span class=\"p\">$</span> node agency-brain.mjs ask --client summitderm \"What tone do we use on their blog?\"",
+        "Warm and plain-spoken; avoid clinical jargon.",
+        "From: Brand guide - brand-guide.md (agency)",
+        "From: About us - https://summitderm.example/about (site)",
+        "<span class=\"d\">6.2s, 1.4 credits</span>"
+      ],
+      "runs": "agency-brain/cli/agency-brain.mjs ask"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "alt",
+  "repoDir": "alt-text-sweep",
+  "title": "Fix missing alt text across a media library",
+  "short": "Suggests alt text for every image that lacks it; an editor approves in bulk.",
+  "say": "Editors get a review queue of suggested alt text and approve it in one go. An agency can run the same check across every client site it's connected to.",
+  "who": [
+    "brand",
+    "agency"
+  ],
+  "places": [
+    "admin",
+    "script"
+  ],
+  "creds": [
+    "site",
+    "signin"
+  ],
+  "credBy": {
+    "admin": [
+      "site"
+    ],
+    "script": [
+      "signin"
+    ]
+  },
+  "caps": [
+    "image",
+    "abilities"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Each operator connects their own WordPress account on each site before an agency job can act there."
+    ]
+  ],
+  "ifAsk": [
+    "Can an agency run this across all its client sites?",
+    "Yes, once the plugin is on each site and each person who runs it has connected their own WordPress account there."
+  ],
+  "agentic": [
+    [
+      "vision",
+      "Writes each description from what is actually in the image."
+    ],
+    [
+      "tools",
+      "Saves the approved text in WordPress; the agency job queues suggestions through an ability"
+    ],
+    [
+      "hitl",
+      "Nothing is saved until the editor approves the queue."
+    ],
+    [
+      "discovery",
+      "The agency job asks each site for the alt-text ability by name and skips sites without it"
+    ],
+    [
+      "fanout",
+      "The agency version repeats the sweep on every connected client site."
+    ]
+  ],
+  "code": {
+    "admin": "alt-text-sweep/wp-plugin/includes/suggest.php",
+    "script": "alt-text-sweep/cli/alt-sweep.mjs"
+  },
+  "illustrative": {},
+  "demo": [
+    {
+      "surface": "wp",
+      "title": "Media › Accessibility",
+      "cap": "<b>The editor opens Accessibility</b> in the media library. 38 images have no alt text.",
+      "beats": [
+        "<h5>Accessibility</h5>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#8fb3e8\"></span><span class=\"alt\">trail-map.jpg · <b>No alt text</b></span></div>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#e3b77a\"></span><span class=\"alt\">team-offsite.jpg · <b>No alt text</b></span></div>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#9fd3c4\"></span><span class=\"alt\">kayak-hero.png · <b>No alt text</b></span></div>"
+      ]
+    },
+    {
+      "surface": "wp",
+      "title": "Suggestions",
+      "cap": "<b>Suggestions arrive</b>, written from what is in each image. Nothing is saved yet.",
+      "beats": [
+        "<h5>Review suggestions</h5>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#8fb3e8\"></span><span class=\"alt\">Trail map of the Ridge Loop with three marked viewpoints</span></div>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#e3b77a\"></span><span class=\"alt\">Six people around a campfire at the team offsite</span></div>",
+        "<div class=\"wprow\"><span class=\"thumb\" style=\"background:#9fd3c4\"></span><span class=\"alt\">Red kayak on a calm lake at sunrise</span></div>",
+        "<span class=\"wpbtn\">Approve 38</span>"
+      ]
+    },
+    {
+      "surface": "wp",
+      "title": "Done",
+      "cap": "<b>One approval saves all 38.</b>",
+      "beats": [
+        "<h5>Accessibility</h5>",
+        "<div class=\"notice\"><span class=\"ok\">38 images updated.</span> 0 left without alt text.</div>"
+      ]
+    },
+    {
+      "surface": "term",
+      "cap": "<b>The agency version</b>: the same check, run across each client site the operator has connected. Each site queues its own suggestions for review.",
+      "beats": [
+        "<span class=\"p\">$</span> node alt-sweep.mjs --queue --all",
+        "<span class=\"d\">Queueing suggestions on 12 sites...</span>",
+        "summitderm.example           <span class=\"h\">41 missing</span> (0 pending review, 0 skipped) → queued for review (41 queued)",
+        "cedarvale.example            <span class=\"h\">9 missing</span> (0 pending review, 0 skipped) → queued for review (9 queued)",
+        "alpineoutfitters.example     0 missing (0 pending review, 0 skipped)",
+        "<span class=\"d\">3 sites not included: open their connect links to include them.</span>"
+      ],
+      "runs": "alt-text-sweep/cli/alt-sweep.mjs --queue --all"
+    }
+  ]
+}

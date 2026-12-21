@@ -1,0 +1,88 @@
+{
+  "id": "tester",
+  "repoDir": "chatbot-tester",
+  "title": "Test a chatbot's answers before a client sees them",
+  "short": "Runs a client's standard questions on each chatbot model, scores the answers and shows what changed.",
+  "say": "Before a chatbot goes live, the agency runs the client's own questions through it, gets a score per model, and after any change sees exactly which answers got better or worse.",
+  "who": [
+    "agency",
+    "dev"
+  ],
+  "places": [
+    "script"
+  ],
+  "creds": [
+    "key"
+  ],
+  "credBy": {
+    "script": [
+      "key"
+    ]
+  },
+  "caps": [
+    "kb",
+    "agents",
+    "chat"
+  ],
+  "status": "Exists",
+  "walls": [
+    [
+      "Limit",
+      "Matching a site to its knowledge by URL can return an old collection; check the mapping once at setup."
+    ]
+  ],
+  "ifAsk": [
+    "How does it know which site's knowledge to test?",
+    "It finds the site's knowledge by its URL. Check the match once at setup, because it can pick up an old collection."
+  ],
+  "agentic": [
+    [
+      "agent",
+      "Builds a stand-in for the chatbot on each model, with the same instructions and the site's knowledge."
+    ],
+    [
+      "grounding",
+      "Each answer is checked against the site's knowledge."
+    ],
+    [
+      "judge",
+      "A grading model scores every answer, per model."
+    ],
+    [
+      "multistep",
+      "Compares this run with the last and lists what changed."
+    ]
+  ],
+  "code": {
+    "script": "chatbot-tester/cli/chatbot-tester.mjs"
+  },
+  "illustrative": {
+    "script": "// The API key reaches the REST API: chat, agents, images, speech.\nconst res = await fetch('https://api.ai.wpengine.com/v1/chat/completions', {\n  method: 'POST',\n  headers: {\n    Authorization: `Bearer ${process.env.AI_API_KEY}`,\n    'Content-Type': 'application/json',\n  },\n  body: JSON.stringify({\n    model,   // pick one from GET /v1/models\n    messages: [{ role: 'user', content: \"Is parking free?\" }],\n  }),\n});"
+  },
+  "demo": [
+    {
+      "surface": "term",
+      "cap": "<b>Twelve standard questions</b> from the client, run on each model the Live Chatbot offers.",
+      "beats": [
+        "<span class=\"p\">$</span> node chatbot-tester.mjs --site summitderm.example",
+        "<span class=\"d\">12 questions · 3 models</span>",
+        "model A   <span class=\"h\">10 / 12</span> good answers",
+        "model B   9 / 12",
+        "model C   11 / 12",
+        "<span class=\"d\">Report: tester-summitderm.html</span>"
+      ],
+      "runs": "chatbot-tester/cli/chatbot-tester.mjs --site"
+    },
+    {
+      "surface": "term",
+      "cap": "<b>After the client edits a page</b>, a second run shows what changed, question by question.",
+      "beats": [
+        "<span class=\"p\">$</span> node chatbot-tester.mjs --site summitderm.example --compare last",
+        "Q4 \"Is parking free?\"   <span class=\"ok\">fixed</span> on all models",
+        "Q9 \"Weekend hours?\"     <span class=\"h\">worse</span> on model B",
+        "<span class=\"d\">2 changes since 2026-12-03</span>"
+      ],
+      "runs": "chatbot-tester/cli/chatbot-tester.mjs --site --compare"
+    }
+  ]
+}
