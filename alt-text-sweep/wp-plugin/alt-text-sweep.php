@@ -3,8 +3,10 @@
  * Plugin Name: Alt Text Sweep
  * Description: Suggests alt text for images that have none and lets a person approve each suggestion in wp-admin, under Media, Accessibility. Runs on WP Engine sites with AI turned on.
  * Version: 0.1.0
+ * Requires at least: 6.9
  * Requires PHP: 8.1
  * License: MIT
+ * Update URI: false
  * Text Domain: alt-text-sweep
  */
 

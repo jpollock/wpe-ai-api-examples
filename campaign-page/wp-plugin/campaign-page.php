@@ -3,8 +3,10 @@
  * Plugin Name: Campaign Page (wp-admin)
  * Description: Adds Pages, New campaign page. Describe a campaign in a few lines and get a draft page with a hero image, made by the WordPress AI Client. Runs on WP Engine sites with AI turned on.
  * Version: 0.1.0
+ * Requires at least: 7.1
  * Requires PHP: 8.1
  * License: MIT
+ * Update URI: false
  * Text Domain: campaign-page
  */
 

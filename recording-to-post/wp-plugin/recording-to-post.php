@@ -3,8 +3,10 @@
  * Plugin Name: Recording to Post
  * Description: Turns an audio attachment into a draft post with a summary, suggested tags, the transcript and a spoken version. Runs on WP Engine sites with AI turned on.
  * Version: 0.1.0
+ * Requires at least: 6.9
  * Requires PHP: 8.1
  * License: MIT
+ * Update URI: false
  * Text Domain: recording-to-post
  */
 

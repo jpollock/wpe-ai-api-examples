@@ -373,3 +373,32 @@ test('the root README possibilities table has no "not yet" row', () => {
 test('the "not yet" check catches a planted row in any case and ignores prose', () => {
   assert.deepEqual(notYetRows('| `a/` | Not  yet |\n| `b/` | Exists |\nThis is not yet a table row.'), ['| `a/` | Not  yet |']);
 });
+
+// ---- ADR 0007 Amendment 3: plugin headers ----
+const PLUGIN_MAINS = [
+  { file: 'alt-text-sweep/wp-plugin/alt-text-sweep.php', requiresAtLeast: '6.9' },
+  { file: 'recording-to-post/wp-plugin/recording-to-post.php', requiresAtLeast: '6.9' },
+  { file: 'campaign-page/wp-plugin/campaign-page.php', requiresAtLeast: '7.1' },
+  { file: 'campaign-page/block-editor/campaign-block.php', requiresAtLeast: '7.1' },
+];
+/** The first docblock's "Key: value" header lines as a map. */
+function pluginHeader(text) {
+  const block = text.slice(0, text.indexOf('*/'));
+  const out = {};
+  for (const m of block.matchAll(/^\s*\*?\s*([A-Za-z][A-Za-z ]*?):\s*(.+?)\s*$/gm)) out[m[1]] = m[2];
+  return out;
+}
+test('plugin headers state WordPress and PHP minimums, MIT, no update source and one version', () => {
+  const versions = new Set();
+  for (const { file, requiresAtLeast } of PLUGIN_MAINS) {
+    const h = pluginHeader(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    assert.ok(h['Plugin Name'], `${file}: Plugin Name`);
+    assert.equal(h['Requires at least'], requiresAtLeast, `${file}: Requires at least`);
+    assert.equal(h['Requires PHP'], '8.1', `${file}: Requires PHP`);
+    assert.equal(h['License'], 'MIT', `${file}: License`);
+    assert.equal(h['Update URI'], 'false', `${file}: Update URI`);
+    for (const k of ['Author', 'Plugin URI', 'Author URI']) assert.equal(h[k], undefined, `${file}: no ${k}`);
+    versions.add(h['Version']);
+  }
+  assert.equal(versions.size, 1, `one Version across the plugins, got ${[...versions].join(', ')}`);
+});
