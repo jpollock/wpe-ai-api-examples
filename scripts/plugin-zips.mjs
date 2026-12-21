@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds one installable zip per WordPress plugin (ADR 0001 Amendment 5). Each zip holds the plugin folder under the
-// name WordPress expects, without tests or dotfiles, so it can be uploaded at Plugins > Add New > Upload Plugin.
+// name WordPress expects, without tests or dotfiles, so it can be uploaded at Plugins > Add New Plugin > Upload Plugin.
 //   node scripts/plugin-zips.mjs [--out dist/plugins]
 //   node scripts/plugin-zips.mjs --check-tag v0.1.0    exits 1 unless the tag is v + every plugin's Version
 // Plain Node: entries are deflated with node:zlib and checked with a CRC-32 table below. No system zip.

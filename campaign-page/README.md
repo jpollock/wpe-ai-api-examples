@@ -18,9 +18,12 @@ If the AI Client is missing, the plugin shows a notice ("This plugin runs on WP 
 
 ## Install
 
-1. Copy `block-editor/` or `wp-plugin/` (or both) into `wp-content/plugins/`. Name the block-editor folder `campaign-page-block` and the wp-admin folder `campaign-page`. WordPress needs a different folder name for each, so both can be active together.
-2. Activate the plugin on the Plugins screen.
-3. Block editor: add the **Campaign brief** block to a page or post, type the brief and choose **Make a draft page**. wp-admin: open **Pages > New campaign page**.
+1. Download `campaign-page-block.zip` (block editor) or `campaign-page.zip` (wp-admin), or both, from the [latest release](https://github.com/jpollock/wpe-ai-api-examples/releases/latest).
+2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**, choose a zip and select **Install Now**. Repeat for the second zip if you want both.
+3. Activate the plugin on the Plugins screen.
+4. Block editor: add the **Campaign brief** block to a page or post, type the brief and choose **Make a draft page**. wp-admin: open **Pages > New campaign page**.
+
+For developers: copy `block-editor/` or `wp-plugin/` (or both) into `wp-content/plugins/`. Name the block-editor folder `campaign-page-block` and the wp-admin folder `campaign-page`. WordPress needs a different folder name for each, so both can be active together.
 
 The block makes a separate draft page. The page you put the block into is only a workspace: the editor saves it as its own draft when you insert the block, and it shows nothing on the site. Discard it (move it to the Trash) when the new draft is made. Pages and posts that hold the block render nothing on the front end.
 

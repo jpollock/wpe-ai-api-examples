@@ -15,9 +15,11 @@ There is no API key to set up. The plugin uses the site's own WordPress connecti
 
 ### Install
 
-1. Copy the `wp-plugin/` folder into `wp-content/plugins/` and rename it `alt-text-sweep`.
-2. Activate **Alt Text Sweep** on the Plugins screen.
-3. Open **Media > Accessibility**.
+1. Download `alt-text-sweep.zip` from the [latest release](https://github.com/jpollock/wpe-ai-api-examples/releases/latest).
+2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip and select **Install Now**.
+3. Activate **Alt Text Sweep**, then open **Media > Accessibility**.
+
+For developers: copy the `wp-plugin/` folder into `wp-content/plugins/` and rename it `alt-text-sweep`.
 
 ### How it works
 

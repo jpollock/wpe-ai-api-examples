@@ -18,6 +18,8 @@ The examples use fictional sites only (`summitderm.example`, `cedarvale.example`
 
 Inside each folder there is one subfolder per place the code runs: `wp-plugin/`, `block-editor/`, `cli/`, `server/` or `slack-bot/`.
 
+The WordPress plugins install from wp-admin: download their zips from the [latest release](https://github.com/jpollock/wpe-ai-api-examples/releases/latest) and upload them at **Plugins > Add New Plugin > Upload Plugin**.
+
 ## Credentials
 
 Each place uses one credential, and the folder's README says which:

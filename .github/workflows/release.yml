@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "Installable WordPress plugins for $GITHUB_REF_NAME. Each zip installs from wp-admin: Plugins > Add New > Upload Plugin."
+            echo "Installable WordPress plugins for $GITHUB_REF_NAME. Each zip installs from wp-admin: Plugins > Add New Plugin > Upload Plugin."
             echo
             echo "They run on WP Engine sites with AI turned on. See each example's README for what it needs."
           } > dist/notes.md

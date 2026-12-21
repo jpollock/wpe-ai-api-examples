@@ -15,9 +15,12 @@ There is no API key to set up. The plugin uses the site's own WordPress connecti
 
 ### Install
 
-1. Copy the `wp-plugin/` folder into `wp-content/plugins/` and rename it `recording-to-post`.
-2. Activate **Recording to Post** on the Plugins screen.
-3. Open **Media > Library**, switch to list view and choose **Create post from recording** under an audio file.
+1. Download `recording-to-post.zip` from the [latest release](https://github.com/jpollock/wpe-ai-api-examples/releases/latest).
+2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip and select **Install Now**.
+3. Activate **Recording to Post**.
+4. Open **Media > Library**, switch to list view and choose **Create post from recording** under an audio file.
+
+For developers: copy the `wp-plugin/` folder into `wp-content/plugins/` and rename it `recording-to-post`.
 
 ### Formats and size
 
