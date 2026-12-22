@@ -188,6 +188,41 @@ test.describe('opens', () => {
   });
 });
 
+test.describe('getting started (ADR 0001 Amendment 7)', () => {
+  test('each place with a setup check shows the line and copies the command; other places do not', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    for (const id of ['alt', 'gaps', 'tester', 'recording', 'slack', 'brain', 'campaign']) {
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+      await open(page, id);
+      await sheet(page).locator('.modes [data-m="build"]').click();
+      const sections = sheet(page).locator('#m-build details.place-d');
+      for (const [i, place] of byId[id].places.entries()) {
+        const s = sections.nth(i);
+        if (!(await s.evaluate((e) => e.open))) await s.locator('summary').click();
+        const ck = byId[id].checks[place];
+        if (!ck) { await expect(s.locator('.setup'), `${id}/${place}`).toHaveCount(0); continue; }
+        const first = ck.env ? 'copy .env.example to .env and fill it in, then from' : 'from';
+        await expect(s.locator('.setup p')).toHaveText(`Check your setup: ${first} ${ck.folder}, run ${ck.command}. It only reads and spends no credits.`);
+        const btn = s.locator('.setup button');
+        await btn.click();
+        await expect(btn).toHaveText('Copied');
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ck.command);
+      }
+    }
+  });
+
+  test('the Start here tag is on the chatbot tester tile only, and its Overview gives the reason', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.tile .starthere')).toHaveCount(1);
+    await expect(page.locator('.tile[data-id="tester"] .starthere')).toHaveText('Start here');
+    await open(page, 'tester');
+    await expect(sheet(page).locator('.ways .startwhy')).toHaveText(`Start here. ${shared.START_HERE_WHY}`);
+    await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+    await open(page, 'gaps');
+    await expect(sheet(page).locator('.startwhy')).toHaveCount(0);
+  });
+});
+
 test.describe('demo', () => {
   test('demo controls: Pause, Back, Next and steps', async ({ page }) => {
     await page.goto(PAGE, { waitUntil: 'domcontentloaded' });

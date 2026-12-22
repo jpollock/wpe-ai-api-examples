@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { inlineCode, toPageData, embedJSON, pluginZips } from '../lib/render.mjs';
+import { inlineCode, toPageData, embedJSON, pluginZips, setupChecks } from '../lib/render.mjs';
 import { loadContent } from '../lib/content.mjs';
 
 const GALLERY = fileURLToPath(new URL('..', import.meta.url));
@@ -62,6 +62,36 @@ test('pluginZips matches a place only when its folder is one the builder zips', 
   const dirs = { admin: 'wp-plugin/', editor: 'block-editor/', script: 'cli/' };
   assert.deepEqual(pluginZips({ repoDir: 'x', places: ['admin', 'editor', 'script'] }, dirs, plugins), { admin: 'one.zip' });
   assert.deepEqual(pluginZips({ repoDir: 'y', places: ['admin'] }, dirs, plugins), {});
+});
+
+// ADR 0001 Amendment 7: the setup check each place's folder carries, found at build time.
+const ENV = 'node --env-file=.env check.mjs';
+test('toPageData finds each place\'s setup check and its command (ADR 0001 Amendment 7)', () => {
+  const data = toPageData(loadContent(), ROOT);
+  const checks = Object.fromEntries(data.possibilities.map((p) => [p.id, p.checks]));
+  assert.deepEqual(checks, {
+    alt: { script: { folder: 'alt-text-sweep/cli/', command: 'node check.mjs', env: false } },
+    gaps: { script: { folder: 'content-gaps/cli/', command: ENV, env: true }, node: { folder: 'content-gaps/server/', command: ENV, env: true } },
+    tester: { script: { folder: 'chatbot-tester/cli/', command: ENV, env: true } },
+    recording: {},
+    slack: { bot: { folder: 'slack-answers/slack-bot/', command: ENV, env: true } },
+    brain: { script: { folder: 'agency-brain/cli/', command: ENV, env: true } },
+    campaign: {},
+  });
+});
+
+test('setupChecks matches only a folder with a check.mjs, and the command follows .env.example', () => {
+  const root = mkdtempSync(join(tmpdir(), 'checks-'));
+  for (const d of ['x/cli', 'x/server', 'x/wp-plugin']) mkdirSync(join(root, d), { recursive: true });
+  writeFileSync(join(root, 'x/cli/check.mjs'), '');
+  writeFileSync(join(root, 'x/cli/.env.example'), '');
+  writeFileSync(join(root, 'x/server/check.mjs'), '');
+  const dirs = { script: 'cli/', node: 'server/', admin: 'wp-plugin/' };
+  assert.deepEqual(setupChecks({ repoDir: 'x', places: ['script', 'node', 'admin'] }, dirs, root), {
+    script: { folder: 'x/cli/', command: ENV, env: true },
+    node: { folder: 'x/server/', command: 'node check.mjs', env: false },
+  });
+  assert.deepEqual(setupChecks({ repoDir: 'y', places: ['script'] }, dirs, root), {});
 });
 
 test('build output', () => {

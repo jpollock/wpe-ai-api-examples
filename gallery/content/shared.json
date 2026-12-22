@@ -137,5 +137,7 @@
     "node": "An API key reaches the REST API. It never goes to the site tools or into browser code.",
     "bot": "A bot is just a Node server with an API key."
   },
-  "repoUrl": "https://github.com/jpollock/wpe-ai-api-examples.git"
+  "repoUrl": "https://github.com/jpollock/wpe-ai-api-examples.git",
+  "START_HERE": "tester",
+  "START_HERE_WHY": "Needs the least setup: one API key and one site with its knowledge base on."
 }

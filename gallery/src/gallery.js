@@ -1,5 +1,5 @@
 const { shared, possibilities: UC } = JSON.parse(document.getElementById("data").textContent);
-const { CRED, PLACES, WHO, AGENT, GROUP, CAPS, STATUS_DEF, WHY, REPO_DIR, repoUrl } = shared;
+const { CRED, PLACES, WHO, AGENT, GROUP, CAPS, STATUS_DEF, WHY, REPO_DIR, repoUrl, START_HERE, START_HERE_WHY } = shared;
 
 // ---------- surfaces (the scripted demo frames) ----------
 function surfaceHTML(f){
@@ -66,7 +66,7 @@ function renderTiles(){
  const who=[...document.querySelectorAll("#f-who input:checked")].map(i=>i.value),pl=[...document.querySelectorAll("#f-place input:checked")].map(i=>i.value);
  const ag=(document.querySelector("#f-ag input:checked")||{}).value;
  const list=UC.filter(u=>(!ag||u.agentic.some(a=>a[0]===ag))).filter(u=>u.who.some(w=>who.includes(w))&&u.places.some(p=>pl.includes(p)));
- document.getElementById("tiles").innerHTML=list.map(u=>`<article class="tile" data-id="${esc(u.id)}"><div class="peek" aria-hidden="true">${peek(u)}</div><div class="tb"><h2><button class="open" type="button">${esc(u.title)}</button></h2><p>${esc(u.short)}</p><p class="agline"><b>${esc(GROUP.api.short)}:</b> ${agNames(u,"api")}<br><b>${esc(GROUP.app.short)}:</b> ${agNames(u,"app")}</p>${runsList(u,true)}</div></article>`).join("");
+ document.getElementById("tiles").innerHTML=list.map(u=>`<article class="tile" data-id="${esc(u.id)}"><div class="peek" aria-hidden="true">${peek(u)}</div><div class="tb">${u.id===START_HERE?`<span class="starthere">Start here</span>`:""}<h2><button class="open" type="button">${esc(u.title)}</button></h2><p>${esc(u.short)}</p><p class="agline"><b>${esc(GROUP.api.short)}:</b> ${agNames(u,"api")}<br><b>${esc(GROUP.app.short)}:</b> ${agNames(u,"app")}</p>${runsList(u,true)}</div></article>`).join("");
  document.getElementById("tiles-empty").hidden=list.length>0;
  document.querySelectorAll(".tile .open").forEach(b=>b.onclick=()=>openPossibility(b.closest(".tile").dataset.id));
  setCount(`${list.length} ${list.length===1?"possibility":"possibilities"} shown`);
@@ -91,6 +91,8 @@ const cloneLine=()=>repoUrl?`git clone ${repoUrl}`:null;
 const releaseUrl=repoUrl?`${repoUrl.replace(/\.git$/,"")}/releases/latest`:null;
 // ADR 0001 Amendment 5: a plugin installs from its release zip.
 const installLine=(uc,p)=>{const zip=uc.zips&&uc.zips[p];return zip&&releaseUrl?`<p class="install"><b>Install it:</b> download <code>${esc(zip)}</code> from the <a href="${esc(releaseUrl)}" target="_blank" rel="noopener">latest release</a>, then in wp-admin choose Plugins > Add New Plugin > Upload Plugin.</p>`:"";};
+// ADR 0001 Amendment 7: a place whose folder has a check.mjs says how to run it.
+const setupLine=(uc,p)=>{const ck=uc.checks&&uc.checks[p];if(!ck)return "";const first=ck.env?`copy <code>.env.example</code> to <code>.env</code> and fill it in, then from`:"from";return `<div class="setup"><p><b>Check your setup:</b> ${first} <code>${esc(ck.folder)}</code>, run <code>${esc(ck.command)}</code>. It only reads and spends no credits.</p><button type="button" class="btn sm" data-cmd="${esc(ck.command)}">Copy</button></div>`;};
 let stopStage=null,lastFocus=null,pMode="call";
 const FOCUSABLE='button:not([disabled]),a[href],summary,input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function codeBlock(uc,p){
@@ -115,7 +117,7 @@ function openPossibility(id){
   <div class="callrow">
    <section class="saycard" aria-label="In one sentence"><p class="sayline">${esc(uc.say)}</p><div class="sayfoot"><span>In one sentence.</span><button type="button" class="btn sm" data-copy="say">Copy</button></div></section>
    <section class="askcard"><h3>Good to know</h3>${ask?`<p class="q">${esc(ask[0])}</p><p>${esc(ask[1])} ${wall?askRef(wall):""}</p>`:`<p>No known limits.</p>`}
-    <p class="ways">Ways to build it: ${uc.places.map(p=>esc(PLACES[p])).join(", ")}. Code in <code>${esc(uc.repoDir)}/</code>. <button type="button" class="linkbtn" data-m="build">See how to build it</button></p></section>
+    <p class="ways">Ways to build it: ${uc.places.map(p=>esc(PLACES[p])).join(", ")}. Code in <code>${esc(uc.repoDir)}/</code>. ${uc.id===START_HERE?`<span class="startwhy">Start here. ${esc(START_HERE_WHY)}</span> `:""}<button type="button" class="linkbtn" data-m="build">See how to build it</button></p></section>
   </div>
  </div>
  <div id="m-build" hidden>
@@ -127,7 +129,7 @@ function openPossibility(id){
   </section>
   <div class="bgrid">
    <div class="places">${uc.places.map((p,i)=>`<details class="place-d" ${i===0?"open":""}><summary><span class="pname">${esc(PLACES[p])}</span><span class="pneeds"><span class="sr">needs </span>${credFor(uc,p).map(c=>credTag(c)).join(`<span class="and">and</span>`)}</span></summary>
-    <div class="pbody"><p class="inrepo">${uc.code[p]&&!uc.code[p].illustrative?"Lives in":"Would live in"}: <code>${esc(uc.repoDir)}/${esc(REPO_DIR[p])}</code></p><p class="why">${esc(whyFor(uc,p))}</p>${installLine(uc,p)}
+    <div class="pbody"><p class="inrepo">${uc.code[p]&&!uc.code[p].illustrative?"Lives in":"Would live in"}: <code>${esc(uc.repoDir)}/${esc(REPO_DIR[p])}</code></p>${setupLine(uc,p)}<p class="why">${esc(whyFor(uc,p))}</p>${installLine(uc,p)}
      ${credFor(uc,p).map(c=>`<p class="credhow">${credTag(c)} ${CRED[c].name!==CRED[c].short?`<b>Technically a ${esc(CRED[c].name.toLowerCase())}.</b> `:""}${esc(CRED[c].how)}</p>`).join("")}
      ${codeBlock(uc,p)}</div></details>`).join("")}</div>
    <div class="side">
@@ -143,6 +145,7 @@ function openPossibility(id){
  body.querySelector('[data-copy="say"]').onclick=e=>copyText(uc.say,e.currentTarget);
  const cb=body.querySelector('[data-copy="clone"]');if(cb)cb.onclick=e=>copyText(clone,e.currentTarget);
  body.querySelectorAll(".copycode").forEach(b=>b.onclick=()=>copyText(b.nextElementSibling.textContent,b));
+ body.querySelectorAll(".setup [data-cmd]").forEach(b=>b.onclick=()=>copyText(b.dataset.cmd,b));
  setMode("call");
  const sheet=document.getElementById("sheet");
  sheet.classList.add("on");sheet.scrollTop=0;document.body.style.overflow="hidden";setInert(true);

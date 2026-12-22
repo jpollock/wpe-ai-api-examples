@@ -316,3 +316,29 @@ The root README also lists all seven examples as equals, though their setup rang
 - **A setup screen in each WordPress plugin.** Out of scope here: it changes plugin code and needs its own decision.
 
 Decisions (maintainer, 2026-12-21): agreed.
+
+## Amendment 7 (2026-12-21, agreed by the maintainer): the gallery shows the setup check and Start here
+
+### Context
+Amendment 6 added a `check.mjs` to each folder with a Node script and a Start here line to the root README. The gallery's Build it view still goes straight from the clone line to the code. Someone who starts from the gallery never sees the first step.
+
+### Decision
+1. **Found, not declared.** At build time, `gallery/lib/render.mjs` adds a `checks` entry to each possibility. For every place whose folder (`<repoDir>/<REPO_DIR[place]>`) has a `check.mjs`, it records the folder and the command, in the same way as `zips` (Amendment 5). The content files don't list checks.
+2. **The command.** A folder that has a `.env.example` gets `node --env-file=.env check.mjs`. Any other folder gets `node check.mjs`. This matches the README for that folder.
+3. **Where it shows.** In Build it, each place with a check gets one line under "Lives in", with a Copy button. The line reads: **Check your setup:** from `<folder>`, run `<command>`. Folders with a `.env.example` start with "Copy `.env.example` to `.env` and fill it in, then". After the command it says: "It only reads and spends no credits." Places without a check, such as the plugins, show no line.
+4. **Start here.** `gallery/content/shared.json` gains `START_HERE`, the id of one possibility (`tester`), and `START_HERE_WHY`, the reason shown with it. Validation fails if the id doesn't exist. That tile gets a "Start here" tag. In Overview, the possibility's "Ways to build it" line adds the README's reason: "Needs the least setup: one API key and one site with its knowledge base on."
+5. **Tests.**
+   - `gallery/test/build.test.mjs` asserts the exact `checks` map for the seven possibilities (six checks across five possibilities).
+   - It asserts that a place with no `check.mjs` gets nothing, and that the command follows `.env.example`.
+   - `content.test.mjs` asserts that `START_HERE` must name a real possibility.
+   - The browser test asserts the line and the tag appear, and that the Copy button copies the command.
+
+### Consequences
+- When a check is added or removed, the gallery follows without a content edit.
+- The gallery and the READMEs give the same command, because both come from the same folder facts.
+- The deck grows by a few hundred bytes.
+
+### Alternatives considered
+- **List checks in each content file.** Rejected: it would drift from the repo, which is the problem that Amendment 5 solved for zips.
+- **Link to the README instead of showing the command.** Rejected: the gallery's job is to let someone copy the next step without leaving the page.
+- **Mark Start here by ordering the tiles.** Rejected: the order means nothing to a reader without a label.

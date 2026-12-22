@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGINS } from '../../scripts/plugin-zips.mjs';
 
@@ -35,13 +35,29 @@ export function pluginZips(possibility, repoDirs, plugins = PLUGINS) {
   return out;
 }
 
+/**
+ * For each place whose folder has a check.mjs (ADR 0001 Amendment 7), the folder and the command to run there.
+ * Found in the repo, like the zips, so the page follows when a check is added or removed. A folder with a
+ * .env.example runs the check with --env-file=.env, as its README says.
+ */
+export function setupChecks(possibility, repoDirs, repoRoot) {
+  const out = {};
+  for (const place of possibility.places ?? []) {
+    const folder = `${possibility.repoDir}/${String(repoDirs[place] ?? '').replace(/\/?$/, '/')}`;
+    if (!existsSync(join(repoRoot, folder, 'check.mjs'))) continue;
+    const env = existsSync(join(repoRoot, folder, '.env.example'));
+    out[place] = { folder, command: env ? 'node --env-file=.env check.mjs' : 'node check.mjs', env };
+  }
+  return out;
+}
+
 /** The data the page embeds: shared lists plus each possibility with its code resolved. */
 export function toPageData(content, repoRoot) {
   return {
     shared: content.shared,
     possibilities: content.possibilities.map((p) => {
       const { illustrative: _illustrative, ...rest } = p;
-      return { ...rest, code: inlineCode(p, repoRoot), zips: pluginZips(p, content.shared.REPO_DIR) };
+      return { ...rest, code: inlineCode(p, repoRoot), zips: pluginZips(p, content.shared.REPO_DIR), checks: setupChecks(p, content.shared.REPO_DIR, repoRoot) };
     }),
   };
 }
