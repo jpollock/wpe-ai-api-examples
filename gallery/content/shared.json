@@ -139,5 +139,41 @@
   },
   "repoUrl": "https://github.com/jpollock/wpe-ai-api-examples.git",
   "START_HERE": "tester",
-  "START_HERE_WHY": "Needs the least setup: one API key and one site with its knowledge base on."
+  "START_HERE_WHY": "Needs the least setup: one API key and one site with its knowledge base on.",
+  "WITHOUT": {
+    "kb": "A copy of the site's pages and a search index over them",
+    "agents": "The loop that lets a model search and use what it finds, somewhere to keep each conversation, and your own count of what each answer cost",
+    "chat": "An account, key and bill with each model provider you use",
+    "image": "An account with an image and vision model provider, and for alt text, your own prompt",
+    "speech": "A transcription service and a text-to-speech service, each with its own account",
+    "abilities": "A way for one person to sign in once and reach each of their sites, and run the plugin's actions there",
+    "collections": "A second search index for your own documents, kept apart from each client's site",
+    "site": "A place on each WordPress site to keep an API key, and code to send requests with it"
+  },
+  "ROUTE": {
+    "key": [
+      "HTTPS with AI_API_KEY"
+    ],
+    "signin": [
+      "Your sign-in",
+      "WP Engine MCP server",
+      "The plugin on each site",
+      "That site's WP Engine connection"
+    ],
+    "site": [
+      "This site's WP Engine connection"
+    ]
+  },
+  "FRONT": {
+    "bot": [
+      "Slack (Socket Mode)"
+    ],
+    "node": [
+      "The owner's browser"
+    ],
+    "editor": [
+      "The block in the editor (block.js)",
+      "The plugin's REST route"
+    ]
+  }
 }

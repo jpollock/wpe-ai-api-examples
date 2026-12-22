@@ -42,5 +42,11 @@ export function validate(content) {
   if (content.shared && !content.possibilities.some((p) => p.id === content.shared.START_HERE)) {
     errors.push('shared.json: field "START_HERE" must name a possibility');
   }
+  if (content.shared) {
+    const without = content.shared.WITHOUT || {};
+    for (const key of [...Object.keys(content.shared.CAPS || {}), 'site']) {
+      if (typeof without[key] !== 'string' || !without[key]) errors.push(`shared.json: field "WITHOUT" is missing "${key}"`);
+    }
+  }
   return errors;
 }

@@ -160,3 +160,26 @@ test('validate rejects a START_HERE that names no possibility', () => {
   clone.shared.START_HERE = 'nope';
   assert.match(validate(clone).join('\n'), /shared\.json: field "START_HERE" must name a possibility/);
 });
+
+// ADR 0001 Amendment 8: the route and the "without" lines.
+test('WITHOUT covers every CAPS key and site', () => {
+  assert.deepEqual(Object.keys(c.shared.WITHOUT).sort(), [...Object.keys(c.shared.CAPS), 'site'].sort());
+  for (const v of Object.values(c.shared.WITHOUT)) assert.equal(typeof v, 'string');
+});
+test('ROUTE has key, signin and site, and FRONT has bot, node and editor', () => {
+  assert.deepEqual(c.shared.ROUTE, {
+    key: ['HTTPS with AI_API_KEY'],
+    signin: ['Your sign-in', 'WP Engine MCP server', 'The plugin on each site', "That site's WP Engine connection"],
+    site: ["This site's WP Engine connection"],
+  });
+  assert.deepEqual(c.shared.FRONT, {
+    bot: ['Slack (Socket Mode)'],
+    node: ["The owner's browser"],
+    editor: ['The block in the editor (block.js)', "The plugin's REST route"],
+  });
+});
+test('validate rejects a WITHOUT key that is missing', () => {
+  const clone = structuredClone(c);
+  delete clone.shared.WITHOUT.kb;
+  assert.match(validate(clone).join('\n'), /shared\.json: field "WITHOUT" is missing "kb"/);
+});
