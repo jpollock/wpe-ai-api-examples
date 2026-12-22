@@ -98,7 +98,7 @@ test('setupChecks matches only a folder with a check.mjs, and the command follow
 test('build output', () => {
   execFileSync('node', [join(GALLERY, 'build.mjs')], { cwd: ROOT, stdio: 'pipe' });
   const html = readFileSync(join(GALLERY, 'dist/possibilities.html'), 'utf8');
-  assert.ok(html.startsWith('<!--\ntitle: Things people build with the AI API\nslug: ai-api-possibilities\ntopic: wpe-platform\nformat: slides\nstatus: draft\n-->\n<!DOCTYPE html>'));
+  assert.ok(html.startsWith('<!--\ntitle: Things people build with the AI API\nslug: ai-api-possibilities\ntopic: wpe-platform\nformat: slides\nstatus: publish\n-->\n<!DOCTYPE html>'));
   assert.ok(html.includes('id="data"'));
   assert.ok(statSync(join(GALLERY, 'dist/possibilities.html')).size > 10000);
   const m = /^<!--\n([\s\S]*?)\n-->\n?([\s\S]*)$/.exec(html);

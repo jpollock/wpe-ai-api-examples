@@ -38,7 +38,7 @@ const FRONTMATTER = [
   'slug: ai-api-possibilities',
   'topic: wpe-platform',
   'format: slides',
-  'status: draft',
+  'status: publish',
 ].join('\n');
 
 // Function replacers, so "$" in the code text is never read as a replacement pattern.
