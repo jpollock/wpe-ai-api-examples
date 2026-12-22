@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../gallery/lib/content.mjs';
+import { readHandoffs, readExits, validateHandoffs, AUTH } from '../scripts/handoffs.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -461,4 +462,53 @@ test('READMEs carry the getting-started steps (ADR 0001 Amendment 6)', () => {
   const col = head.indexOf('Setup');
   assert.ok(col > 0, 'root README: the table has no Setup column');
   for (const row of rows.slice(1)) assert.ok(row.split('|')[col]?.trim(), `root README: empty Setup cell in ${row.slice(0, 40)}`);
+});
+
+// ---- ADR 0001 Amendment 8: WP Engine AI handoff and exit markers ----
+// Places on a site credential are covered from Task 4 of the value-route plan, when their shown files change.
+function markedPlaces(c) {
+  const out = [];
+  for (const p of withCode(c)) {
+    for (const [place, rel] of Object.entries(p.code)) {
+      if ((p.credBy?.[place] ?? [])[0] === 'site') continue;
+      out.push({ p, place, rel });
+    }
+  }
+  return out;
+}
+function sourceFiles(dir) {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'test' && e.name !== 'node_modules' && e.name !== 'vendor') out.push(...sourceFiles(f)); }
+    else if (/\.(mjs|php|js)$/.test(e.name)) out.push(f);
+  }
+  return out;
+}
+
+test('every place with repo code has valid WP Engine AI handoff markers (ADR 0001 Amendment 8)', () => {
+  const caps = Object.keys(content.shared.CAPS);
+  const places = markedPlaces(content);
+  assert.ok(places.length >= 6);
+  const errors = places.flatMap(({ rel }) => validateHandoffs(readHandoffs(fs.readFileSync(path.join(ROOT, rel), 'utf8')), caps, rel));
+  assert.deepEqual(errors, []);
+});
+
+test('each place folder has at least one exit marker, all matching its credential', () => {
+  const errors = [];
+  for (const { p, place } of markedPlaces(content)) {
+    const dir = path.join(ROOT, p.repoDir, content.shared.REPO_DIR[place]);
+    const exits = sourceFiles(dir).flatMap((f) => readExits(fs.readFileSync(f, 'utf8'), path.relative(ROOT, f)));
+    const want = AUTH[p.credBy[place][0]];
+    if (!exits.length) errors.push(`${p.id}/${place}: no exit marker in ${path.relative(ROOT, dir)}`);
+    for (const e of exits) if (e.auth !== want) errors.push(`${e.file}:${e.line}: exit says "${e.auth}", ${p.id}/${place} uses "${want}"`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('helper files carry no numbered handoff markers', () => {
+  const helpers = ['wpengine.mjs', 'mcp.mjs', 'signin.mjs', 'slack.mjs', 'wpengine-site.php'];
+  const files = sourceFiles(ROOT).filter((f) => helpers.includes(path.basename(f)));
+  assert.ok(files.length >= 9);
+  assert.deepEqual(files.filter((f) => readHandoffs(fs.readFileSync(f, 'utf8')).length).map((f) => path.relative(ROOT, f)), []);
 });

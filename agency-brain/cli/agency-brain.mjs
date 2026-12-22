@@ -202,6 +202,7 @@ async function indexInBatches(collectionId, docs, failures) {
   for (let i = 0; i < docs.length; i += 100) {
     const batch = docs.slice(i, i + 100);
     try {
+      // WP Engine AI 2 [collections]: indexes the documents into it, ready to search
       results.push(...await indexDocuments(collectionId, batch));
     } catch (error) {
       if (!(error instanceof ApiError) || error.status === 401 || error.status === 403) throw error;
@@ -225,6 +226,7 @@ async function indexCommand(client, folder, timing) {
     throw new UserError(`No .md, .txt or .html files in ${folder}.`);
   }
   const name = collectionName(client);
+  // WP Engine AI 1 [collections]: keeps one collection for this client's own documents
   const collection = docs.length ? await ensureCollection(name) : null;
   const failures = unreadable.map((u) => ({ name: u.name, error: u.error }));
   const results = collection ? await indexInBatches(collection.id, docs, failures) : [];
@@ -286,6 +288,7 @@ async function askCommand(client, question, { clients, here, pollMs }) {
 
   let site = null;
   try {
+    // WP Engine AI 3 [kb]: finds the knowledge base WP Engine keeps for the client's site
     site = await findKnowledgeBase(siteUrl);
   } catch (error) {
     if (!(error instanceof UserError) || !error.message.startsWith('No knowledge base found')) throw error;
@@ -294,6 +297,7 @@ async function askCommand(client, question, { clients, here, pollMs }) {
   if (site?.others > 0) console.log(otherMatchesNote(site.others, site.id));
 
   const collectionIds = site ? [agency.id, site.id] : [agency.id];
+  // WP Engine AI 4 [agents]: makes an assistant that searches both
   const bot = await createBot(BOT_MODEL, BOT_INSTRUCTIONS, { collectionIds });
   liveBots.add(bot);
   let reply;
@@ -301,6 +305,7 @@ async function askCommand(client, question, { clients, here, pollMs }) {
   try {
     sessionId = (await openSession(bot.id)).id;
     liveSessions.add(sessionId);
+    // WP Engine AI 5 [agents]: asks the question in a conversation; WP Engine AI searches, answers and cites
     reply = await turn(sessionId, question, { pollMs });
   } catch (error) {
     throw explain(error);

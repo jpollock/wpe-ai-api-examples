@@ -27,6 +27,7 @@ const hostOf = (site) => {
 
 // The one API call: list the knowledge bases. A failed call throws an error carrying the HTTP status only.
 async function listCollections(env) {
+  // WP Engine AI: the request leaves here (API key).
   const res = await fetch(`${API}/kb/collections`, { headers: { Authorization: `Bearer ${env.AI_API_KEY}` } });
   if (!res.ok) throw Object.assign(new Error(`GET /kb/collections failed: ${res.status}`), { status: res.status });
   return res.json();

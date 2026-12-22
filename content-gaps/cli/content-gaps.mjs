@@ -114,6 +114,7 @@ export function interruptHandler({ exit = (code) => process.exit(code), bots = l
 }
 
 async function checkSite(site, questions) {
+  // WP Engine AI 2 [agents]: makes a temporary chatbot for the site
   const bot = await createBot(BOT_MODEL, BOT_INSTRUCTIONS, site);
   liveBots.add(bot);
   try {
@@ -121,7 +122,9 @@ async function checkSite(site, questions) {
     for (const question of questions) {
       let item;
       try {
+        // WP Engine AI 3 [agents]: asks a visitor's question; WP Engine AI searches the site and answers
         const { answer, searches } = await ask(bot, question, site.ask);
+        // WP Engine AI 4 [chat]: another model judges whether the site's content covered the question
         item = { site: site.host, question, ...(await judgeAnswer({ site: site.host, question, answer, searches })) };
       } catch (error) {
         if (error?.name === 'ApiError' && (error.status === 401 || error.status === 403)) throw error;
@@ -141,6 +144,7 @@ export async function main(argv, { cwd = HERE, pollMs = 1000 } = {}) {
   const options = readOptions(argv);
   const questions = readQuestions(options.questions);
 
+  // WP Engine AI 1 [kb]: finds the knowledge base for each site, or every one this key can see
   const sites = options.site.length
     ? await Promise.all(options.site.map(async (s) => ({ host: normaliseHost(s), ...(await findKnowledgeBase(s)) })))
     : await everySite();

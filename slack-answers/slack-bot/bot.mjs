@@ -72,8 +72,10 @@ export async function startBot({
   if (!appToken) throw new UserError('Set SLACK_APP_TOKEN in .env (copy .env.example). Create it under Basic Information, App-Level Tokens at https://api.slack.com/apps, with the connections:write scope.');
 
   const { user_id: ownId } = await checkedSlack(() => authTest({ botToken, fetchImpl }), BOT_TOKEN_HELP);
+  // WP Engine AI 1 [kb]: finds the knowledge base WP Engine keeps for the site
   const site = await findKnowledgeBase(env.SITE_URL);
   if (site.others > 0) log.info(otherMatchesNote(site.others, site.id));
+  // WP Engine AI 2 [agents]: makes the chatbot that answers in Slack
   const agent = await createBot(BOT_MODEL, BOT_INSTRUCTIONS, site);
 
   const threads = new Map(); // thread key -> { tail, opening, sessionId }
@@ -86,9 +88,11 @@ export async function startBot({
     let reply;
     try {
       if (stopping) return;
+      // WP Engine AI 3 [agents]: opens one conversation per Slack thread, so follow-ups keep their context
       entry.opening ??= openSession(agent.id).then((session) => { entry.sessionId = session.id; return session; });
       const session = await entry.opening;
       if (stopping) return;
+      // WP Engine AI 4 [agents]: sends the message and waits for the answer
       const result = await turn(session.id, text, { pollMs });
       if (!result.answer.trim()) throw new Error('The agent sent back an empty answer.');
       reply = formatReply(result);
