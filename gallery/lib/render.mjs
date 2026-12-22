@@ -1,5 +1,6 @@
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { readHandoffs, readExits } from '../../scripts/handoffs.mjs';
 import { PLUGINS } from '../../scripts/plugin-zips.mjs';
 
 /**
@@ -52,12 +53,52 @@ export function setupChecks(possibility, repoDirs, repoRoot) {
 }
 
 /** The data the page embeds: shared lists plus each possibility with its code resolved. */
+function sourceFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const f = join(dir, e.name);
+    if (e.isDirectory()) { if (!['test', 'node_modules', 'vendor'].includes(e.name)) out.push(...sourceFiles(f)); }
+    else if (/\.(mjs|php|js)$/.test(e.name)) out.push(f);
+  }
+  return out;
+}
+
+/**
+ * Each place's route to WP Engine AI, from the code markers (ADR 0001 Amendment 8):
+ * { [place]: null | { handoffs, exits, via, front, without, file, lines } }. Illustrative code gives null.
+ */
+export function connections(possibility, shared, repoRoot) {
+  const out = {};
+  for (const place of possibility.places ?? []) {
+    const file = possibility.code?.[place];
+    if (!file) { out[place] = null; continue; }
+    const text = readFileSync(join(repoRoot, file), 'utf8');
+    const handoffs = readHandoffs(text).sort((a, b) => a.n - b.n);
+    const folder = join(repoRoot, possibility.repoDir, String(shared.REPO_DIR?.[place] ?? ''));
+    const exits = sourceFiles(folder).flatMap((f) => readExits(readFileSync(f, 'utf8'), relative(repoRoot, f).split('\\').join('/')));
+    const cred = (possibility.credBy?.[place] ?? [])[0];
+    const caps = [...new Set(handoffs.map((h) => h.cap))];
+    if (cred === 'site') caps.push('site');
+    out[place] = {
+      handoffs,
+      exits,
+      via: shared.ROUTE?.[cred] ?? [],
+      front: shared.FRONT?.[place] ?? [],
+      without: caps.map((cap) => ({ cap, text: shared.WITHOUT?.[cap] ?? '' })),
+      file,
+      lines: text.split('\n').length,
+    };
+  }
+  return out;
+}
+
 export function toPageData(content, repoRoot) {
   return {
     shared: content.shared,
     possibilities: content.possibilities.map((p) => {
       const { illustrative: _illustrative, ...rest } = p;
-      return { ...rest, code: inlineCode(p, repoRoot), zips: pluginZips(p, content.shared.REPO_DIR), checks: setupChecks(p, content.shared.REPO_DIR, repoRoot) };
+      return { ...rest, code: inlineCode(p, repoRoot), zips: pluginZips(p, content.shared.REPO_DIR), checks: setupChecks(p, content.shared.REPO_DIR, repoRoot), connections: connections(p, content.shared, repoRoot) };
     }),
   };
 }
