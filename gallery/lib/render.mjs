@@ -66,7 +66,7 @@ function sourceFiles(dir) {
 
 /**
  * Each place's route to WP Engine AI, from the code markers (ADR 0001 Amendment 8):
- * { [place]: null | { handoffs, exits, via, front, without, file, lines } }. Illustrative code gives null.
+ * { [place]: null | { handoffs, exits, via, front, without, file } }. Illustrative code gives null.
  */
 export function connections(possibility, shared, repoRoot) {
   const out = {};
@@ -87,7 +87,6 @@ export function connections(possibility, shared, repoRoot) {
       front: shared.FRONT?.[place] ?? [],
       without: caps.map((cap) => ({ cap, text: shared.WITHOUT?.[cap] ?? '' })),
       file,
-      lines: text.split('\n').length - (text.endsWith('\n') ? 1 : 0),
     };
   }
   return out;

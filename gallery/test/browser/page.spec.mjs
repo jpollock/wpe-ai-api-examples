@@ -373,7 +373,7 @@ test.describe('focus and layout', () => {
         }, mode);
         expect(cols, id).toBe(1);
         if (mode === 'build') {
-          for (const v of await sheet(page).locator('.valrow').all()) expect(await v.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length), `${id} route and list stack`).toBe(1);
+          for (const td of await sheet(page).locator('table.pair td').all()) expect(await td.evaluate((e) => getComputedStyle(e).display), `${id}: paired rows stack`).toBe('block');
         }
       }
     });
@@ -474,20 +474,30 @@ test.describe('route to WP Engine AI (ADR 0001 Amendment 8)', () => {
         if (!c) continue;
         const s = sections.nth(i);
         const where = `${p.id}/${place}`;
-        const hops = s.locator('.route > .hop');
-        const want = [...c.front.map((t) => ['ext', t]), ['you', base(c.file)], ...c.via.map((t) => ['via', t]), ['wpe', null]];
-        await expect(hops, where).toHaveCount(want.length);
+        // The route: one line of chips, front hops, your code, the credential's hops, WP Engine AI.
+        const chips = s.locator('.route > .chip');
+        const want = [...c.front.map((t) => ['ext', t]), ['you', base(c.file)], ...c.via.map((t) => ['via', t]), ['wpe', 'WP Engine AI']];
+        await expect(chips, where).toHaveCount(want.length);
         for (const [k, [cls, text]] of want.entries()) {
-          await expect(hops.nth(k), `${where} hop ${k + 1}`).toHaveClass(new RegExp(`\\b${cls}\\b`));
-          if (text) await expect(hops.nth(k), `${where} hop ${k + 1}`).toContainText(text);
+          await expect(chips.nth(k), `${where} chip ${k + 1}`).toHaveClass(new RegExp(`\\b${cls}\\b`));
+          await expect(chips.nth(k), `${where} chip ${k + 1}`).toContainText(text);
         }
-        const items = s.locator('.route .wpe ol > li');
-        await expect(items, where).toHaveCount(c.handoffs.length);
-        for (const [k, h] of c.handoffs.entries()) {
-          await expect(items.nth(k).locator('.n'), where).toHaveText(String(h.n));
-          await expect(items.nth(k).locator('.t'), where).toHaveText(h.text);
+        await expect(s.locator('.route'), where).toHaveAttribute('role', 'list');
+        // Paired rows: one per capability, its handoffs on the left and its "without" line on the right.
+        const rows = s.locator('table.pair tbody tr');
+        await expect(rows, where).toHaveCount(c.without.length);
+        for (const [k, w] of c.without.entries()) {
+          const row = rows.nth(k);
+          const steps = c.handoffs.filter((h) => h.cap === w.cap);
+          await expect(row.locator('.cap'), `${where} row ${k + 1}`).toHaveText(w.cap === 'site' ? "The site's connection" : shared.CAPS[w.cap]);
+          if (w.cap === 'site') await expect(row.locator('.t'), where).toHaveText(["takes each request through this site's own WP Engine connection"]);
+          else {
+            await expect(row.locator('.n'), `${where} row ${k + 1}`).toHaveText(steps.map((h) => String(h.n)));
+            await expect(row.locator('.t'), `${where} row ${k + 1}`).toHaveText(steps.map((h) => h.text));
+          }
+          await expect(row.locator('td.inst .w'), `${where} row ${k + 1}`).toHaveText(w.text);
         }
-        await expect(s.locator('.without li'), where).toHaveText(c.without.map((w) => w.text));
+        expect(c.handoffs.every((h) => c.without.some((w) => w.cap === h.cap)), `${where}: every handoff has a row`).toBe(true);
         const order = await s.evaluate((el) => ['.valrow', '.codewrap', '.exitline'].map((q) => el.querySelector(q)).every((n, k, a) => n && (k === 0 || (a[k - 1].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING))));
         expect(order, `${where}: route, then code, then exit line`).toBe(true);
       }
@@ -549,7 +559,7 @@ test.describe('route to WP Engine AI (ADR 0001 Amendment 8)', () => {
     }, odd);
     await open(page, 'tester');
     await sheet(page).locator('.modes [data-m="build"]').click();
-    await expect(sheet(page).locator('.route .wpe li .t').first()).toHaveText(odd);
+    await expect(sheet(page).locator('table.pair .t').first()).toHaveText(odd);
     await expect(sheet(page).locator('.codewrap pre .hrow', { hasText: odd })).toHaveCount(1);
     expect(await sheet(page).locator('.route b, .codewrap b').count()).toBe(0);
   });
@@ -559,7 +569,7 @@ test.describe('route to WP Engine AI (ADR 0001 Amendment 8)', () => {
     await page.evaluate(() => { UC.find((x) => x.id === 'tester').connections.script = null; });
     await open(page, 'tester');
     await sheet(page).locator('.modes [data-m="build"]').click();
-    for (const q of ['.route', '.without', '.exitline', '.hrow']) await expect(sheet(page).locator(q), q).toHaveCount(0);
+    for (const q of ['.route', '.pair', '.exitline', '.hrow']) await expect(sheet(page).locator(q), q).toHaveCount(0);
     await expect(sheet(page).locator('.codewrap pre')).toHaveCount(1);
   });
 

@@ -376,11 +376,11 @@ The gallery's Build it view shows each place's code and credential, but not what
    - `signin`: your code → your sign-in → WP Engine MCP server → the plugin's ability on each site → that site's connection → WP Engine AI.
    - `site`: the plugin → the site's WP Engine connection → WP Engine AI.
    - Front hops by place: `bot` adds Slack (Socket Mode) in front; `node` adds the owner's browser → this server; `editor` adds the browser block (`block.js`) → the plugin's REST route.
-   - Third parties are drawn as outlined, neutral boxes.
-   - The WP Engine AI box lists the place's handoffs, numbered, using their marker text.
+   - The route is one line of small chips: the front hops, then "Your code" with the shown file's name, then the credential's hops, then WP Engine AI. Third-party front hops are outlined with a dashed border; WP Engine AI is filled. It's a list for screen readers; the arrows are hidden from them.
 6. **The page.** In Build it, each place shows, in this order:
    - the route;
-   - the "without" list beside it (stacked below it at 390 px);
+   - a two-column table under it, one row for each capability the place uses, in the order the handoffs first use them. The left cell, "WP Engine AI does", names the capability and lists its numbered handoffs. The right cell, "Without it, you'd set up", holds that capability's `WITHOUT` line. A place on the site's connection ends with a row pairing "takes each request through this site's own WP Engine connection" with the `site` entry in `WITHOUT`;
+   - at 640 px and narrower, each row stacks: the steps, then "Without it:" and the line;
    - the code, with the marker comment lines shown as labelled rows that carry the number badge, and the next code line highlighted;
    - a line under the code naming the exit marker's file and line, and quoting its code.
    - Badges carry their number as text, so the meaning doesn't depend on colour.
@@ -393,7 +393,7 @@ The gallery's Build it view shows each place's code and credential, but not what
      - helper copies stay byte-identical.
    - **Build tests:** the exact `connections` map for every place.
    - **Browser tests:**
-     - each place shows its route, list, badges and exit line;
+     - each place shows its route chips in order, one table row per capability with that capability's handoff numbers and `WITHOUT` text, its badges and its exit line;
      - badge numbers match the route items;
      - the 390 px layout has no sideways scroll;
      - contrast passes.
@@ -408,3 +408,7 @@ The gallery's Build it view shows each place's code and credential, but not what
 - **Markers declared in the gallery content files** (a label and some text to find each line by). Rejected: readers of the code on GitHub see nothing, and a renamed function silently breaks the match.
 - **A hand-drawn diagram for each place.** Rejected: it would drift from the code.
 - **A hand-written "without" list for each place.** Rejected: it means seven or more lists to fact-check and keep current, where one keyed list is checked once.
+- **The "without" list beside the route** (the first build). Rejected after seeing it on the page: it isn't tied to the steps, and the route boxes wrap.
+- **One column of cards, "Instead of" under each.** Rejected: it looks the same at every width but is longer on desktop, and the two sides aren't side by side.
+
+Revised 2026-12-22, before merge, by the maintainer after comparing three layouts on the built page: items 5, 6 and 7 now describe the chips route and the paired rows.

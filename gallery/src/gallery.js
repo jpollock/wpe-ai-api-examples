@@ -99,11 +99,16 @@ const FOCUSABLE='button:not([disabled]),a[href],summary,input:not([disabled]),[t
 const ARR=`<span class="arr" aria-hidden="true">→</span>`;
 function routeBlock(uc,p){
  const c=uc.connections&&uc.connections[p];if(!c)return "";
- const hops=[...c.front.map(t=>`<div class="hop ext">${esc(t)}</div>`),
-  `<div class="hop you"><span class="tag">Your code</span><code>${esc(c.file.slice(c.file.lastIndexOf("/")+1))}</code><span class="sub">${c.lines} lines</span></div>`,
-  ...c.via.map(t=>`<div class="hop via">${esc(t)}</div>`),
-  `<div class="hop wpe"><span class="tag">WP Engine AI does</span><ol>${c.handoffs.map(h=>`<li><span class="n">${h.n}</span><span class="t">${esc(h.text)}</span></li>`).join("")}</ol></div>`];
- return `<div class="valrow"><div class="route" role="group" aria-label="The route to WP Engine AI">${hops.join(ARR)}</div><div class="without"><p class="tag">Without WP Engine AI, you'd set up</p><ul>${c.without.map(w=>`<li>${esc(w.text)}</li>`).join("")}</ul></div></div>`;
+ const chips=[...c.front.map(t=>`<span class="chip ext" role="listitem">${esc(t)}</span>`),
+  `<span class="chip you" role="listitem">Your code <code>${esc(c.file.slice(c.file.lastIndexOf("/")+1))}</code></span>`,
+  ...c.via.map(t=>`<span class="chip via" role="listitem">${esc(t)}</span>`),
+  `<span class="chip wpe" role="listitem">WP Engine AI</span>`];
+ // One row per capability, in first-use order (connections.without), with that capability's handoffs beside its "without" line.
+ const step=(n,t,conn)=>`<div class="step"><span class="n${conn?" c":""}"${conn?' aria-hidden="true"':""}>${esc(n)}</span><span class="t">${esc(t)}</span></div>`;
+ const rows=c.without.map(w=>{const site=w.cap==="site";
+  const steps=site?step("\u2192","takes each request through this site's own WP Engine connection",true):c.handoffs.filter(h=>h.cap===w.cap).map(h=>step(String(h.n),h.text)).join("");
+  return `<tr><td class="does"><span class="cap">${esc(site?"The site's connection":CAPS[w.cap]||w.cap)}</span>${steps}</td><td class="inst"><span class="lbl">Without it: </span><span class="w">${esc(w.text)}</span></td></tr>`;}).join("");
+ return `<div class="valrow"><div class="route" role="list" aria-label="The route to WP Engine AI">${chips.join(ARR)}</div><table class="pair"><thead><tr><th class="w" scope="col">WP Engine AI does</th><th class="o" scope="col">Without it, you'd set up</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // Marker comments become labelled rows with their number; the line each one is about is highlighted.
 function codeHtml(c,conn){
