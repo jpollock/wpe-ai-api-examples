@@ -157,7 +157,9 @@ test('toPageData gives each place its connections (ADR 0001 Amendment 8)', () =>
   });
   const tester = by.tester.connections.script;
   assert.equal(tester.file, 'chatbot-tester/cli/chatbot-tester.mjs');
-  assert.equal(tester.lines, readFileSync(join(ROOT, tester.file), 'utf8').split('\n').length);
+  const testerText = readFileSync(join(ROOT, tester.file), 'utf8');
+  assert.ok(testerText.endsWith('\n'));
+  assert.equal(tester.lines, testerText.split('\n').length - 1, 'a trailing newline does not count as a line');
   assert.deepEqual(tester.via, ['HTTPS with AI_API_KEY']);
   assert.deepEqual(tester.front, []);
   assert.equal(typeof tester.without[0].text, 'string');

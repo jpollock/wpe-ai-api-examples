@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadContent } from '../../lib/content.mjs';
 import { toPageData } from '../../lib/render.mjs';
@@ -25,6 +26,8 @@ const open = async (page, id) => {
 };
 const plain = (page, html) => page.evaluate((h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }, html);
 const sheet = (page) => page.locator('#sheet');
+// The code as text, without the number badges that ADR 0001 Amendment 8 adds to marker rows.
+const codeText = (loc) => loc.evaluate((e) => { const c = e.cloneNode(true); c.querySelectorAll('.badge').forEach((b) => b.remove()); return c.textContent; });
 
 test.describe('opens', () => {
   test.beforeEach(async ({ page }) => { await page.goto(PAGE, { waitUntil: 'domcontentloaded' }); });
@@ -97,8 +100,7 @@ test.describe('opens', () => {
         await expect(how).toHaveCount(1);
         if (shared.CRED[c].name !== shared.CRED[c].short) await expect(how).toContainText(`Technically a ${shared.CRED[c].name.toLowerCase()}.`);
       }
-      const text = await s.locator('pre code').textContent();
-      expect(text).toBe(alt.code[place].text);
+      expect(await codeText(s.locator('pre code'))).toBe(alt.code[place].text);
       await expect(s.locator('.copycode')).toHaveText('Copy code');
     }
   });
@@ -122,8 +124,10 @@ test.describe('opens', () => {
     await open(page, 'tester');
     await sheet(page).locator('.modes [data-m="build"]').click();
     const pre = sheet(page).locator('#m-build pre code').first();
-    expect(await pre.textContent()).toBe(tester.code.script.text);
-    expect(await pre.locator('*').count()).toBe(0);
+    expect(await codeText(pre)).toBe(tester.code.script.text);
+    // Only the marker rows, their badges and the highlighted lines are elements; the code itself is text.
+    expect(await pre.locator('*:not(.hrow):not(.xrow):not(.hl):not(.badge)').count()).toBe(0);
+    expect(await pre.locator('.hrow').count()).toBe(tester.connections.script.handoffs.length);
     // The tester has real code in the repo: the real-code branch shows its path and no Illustrative label.
     await expect(sheet(page).locator('.codelabel').filter({ hasText: 'In the repo: chatbot-tester/cli/chatbot-tester.mjs' })).toHaveCount(1);
     await expect(sheet(page).locator('#m-build').getByText('Illustrative')).toHaveCount(0);
@@ -353,20 +357,25 @@ test.describe('focus and layout', () => {
   for (const mode of ['call', 'build']) {
     test(`390px: one column, no sideways scroll (${mode})`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 800 });
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await open(page, 'alt');
-      if (mode === 'build') {
-        await sheet(page).locator('.modes [data-m="build"]').click();
-        for (const d of await sheet(page).locator('details.place-d').all()) if (!(await d.evaluate((e) => e.open))) await d.locator('summary').click();
+      for (const id of mode === 'build' ? data.possibilities.map((p) => p.id) : ['alt']) {
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await open(page, id);
+        if (mode === 'build') {
+          await sheet(page).locator('.modes [data-m="build"]').click();
+          for (const d of await sheet(page).locator('details.place-d').all()) if (!(await d.evaluate((e) => e.open))) await d.locator('summary').click();
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), id).toBeLessThanOrEqual(390);
+        const w = await sheet(page).evaluate((e) => [e.scrollWidth, e.clientWidth]);
+        expect(w[0], id).toBeLessThanOrEqual(w[1]);
+        const cols = await page.evaluate((m) => {
+          const el = document.querySelector(m === 'call' ? '.callrow' : '.bgrid');
+          return getComputedStyle(el).gridTemplateColumns.split(' ').length;
+        }, mode);
+        expect(cols, id).toBe(1);
+        if (mode === 'build') {
+          for (const v of await sheet(page).locator('.valrow').all()) expect(await v.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length), `${id} route and list stack`).toBe(1);
+        }
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-      const w = await sheet(page).evaluate((e) => [e.scrollWidth, e.clientWidth]);
-      expect(w[0]).toBeLessThanOrEqual(w[1]);
-      const cols = await page.evaluate((m) => {
-        const el = document.querySelector(m === 'call' ? '.callrow' : '.bgrid');
-        return getComputedStyle(el).gridTemplateColumns.split(' ').length;
-      }, mode);
-      expect(cols).toBe(1);
     });
   }
 
@@ -442,5 +451,123 @@ test.describe('live count', () => {
     await expect(page.locator('#count')).toHaveText('7 possibilities shown');
     await page.evaluate(() => { window.__countLog = []; document.querySelector('#f-who input').dispatchEvent(new Event('change', { bubbles: true })); });
     expect(await page.evaluate(() => window.__countLog)).toEqual([]);
+  });
+});
+
+// ADR 0001 Amendment 8: the route to WP Engine AI, the "without" list, the code badges and the exit line.
+const openBuild = async (page, id) => {
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+  await open(page, id);
+  await sheet(page).locator('.modes [data-m="build"]').click();
+  const sections = sheet(page).locator('#m-build details.place-d');
+  for (const d of await sections.all()) if (!(await d.evaluate((e) => e.open))) await d.locator('summary').click();
+  return sections;
+};
+const base = (f) => f.slice(f.lastIndexOf('/') + 1);
+
+test.describe('route to WP Engine AI (ADR 0001 Amendment 8)', () => {
+  test('each place shows its route, numbered WP Engine AI work, and without list', async ({ page }) => {
+    for (const p of data.possibilities) {
+      const sections = await openBuild(page, p.id);
+      for (const [i, place] of p.places.entries()) {
+        const c = p.connections[place];
+        if (!c) continue;
+        const s = sections.nth(i);
+        const where = `${p.id}/${place}`;
+        const hops = s.locator('.route > .hop');
+        const want = [...c.front.map((t) => ['ext', t]), ['you', base(c.file)], ...c.via.map((t) => ['via', t]), ['wpe', null]];
+        await expect(hops, where).toHaveCount(want.length);
+        for (const [k, [cls, text]] of want.entries()) {
+          await expect(hops.nth(k), `${where} hop ${k + 1}`).toHaveClass(new RegExp(`\\b${cls}\\b`));
+          if (text) await expect(hops.nth(k), `${where} hop ${k + 1}`).toContainText(text);
+        }
+        const items = s.locator('.route .wpe ol > li');
+        await expect(items, where).toHaveCount(c.handoffs.length);
+        for (const [k, h] of c.handoffs.entries()) {
+          await expect(items.nth(k).locator('.n'), where).toHaveText(String(h.n));
+          await expect(items.nth(k).locator('.t'), where).toHaveText(h.text);
+        }
+        await expect(s.locator('.without li'), where).toHaveText(c.without.map((w) => w.text));
+        const order = await s.evaluate((el) => ['.valrow', '.codewrap', '.exitline'].map((q) => el.querySelector(q)).every((n, k, a) => n && (k === 0 || (a[k - 1].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING))));
+        expect(order, `${where}: route, then code, then exit line`).toBe(true);
+      }
+    }
+  });
+
+  test('code badges match the route numbers', async ({ page }) => {
+    for (const p of data.possibilities) {
+      const sections = await openBuild(page, p.id);
+      for (const [i, place] of p.places.entries()) {
+        const c = p.connections[place];
+        if (!c) continue;
+        const pre = sections.nth(i).locator('.codewrap pre');
+        const inFile = [...c.handoffs].sort((a, b) => a.markerLine - b.markerLine);
+        await expect(pre.locator('.hrow .badge'), `${p.id}/${place}`).toHaveText(inFile.map((h) => String(h.n)));
+        for (const h of inFile) {
+          const row = pre.locator(`.hrow[data-l="${h.markerLine}"]`);
+          await expect(row, `${p.id}/${place} handoff ${h.n}`).toContainText(h.text);
+          await expect(pre.locator(`[data-l="${h.line}"]`), `${p.id}/${place} handoff ${h.n} target`).toHaveClass(/\bhl\b/);
+        }
+      }
+    }
+  });
+
+  test('the exit line names the file, line and code', async ({ page }) => {
+    for (const p of data.possibilities) {
+      const sections = await openBuild(page, p.id);
+      for (const [i, place] of p.places.entries()) {
+        const c = p.connections[place];
+        if (!c) continue;
+        await expect(sections.nth(i).locator('.exitline'), `${p.id}/${place}`).toHaveText(c.exits.map((e) => `The request leaves in ${e.file} line ${e.line}: ${e.code}`));
+      }
+    }
+  });
+
+  test('Copy code copies the file exactly as in the repo', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    for (const id of ['tester', 'recording']) {
+      const sections = await openBuild(page, id);
+      const p = byId[id];
+      const file = p.connections[p.places[0]].file;
+      await sections.nth(0).locator('.copycode').click();
+      const got = await page.evaluate(() => navigator.clipboard.readText());
+      expect(got, id).toBe(readFileSync(`${REPO_ROOT}${file}`, 'utf8'));
+      expect(got).toContain('// WP Engine AI 1 [');
+    }
+  });
+
+  test('marker text with < & and a backtick shows literally', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+    const odd = 'a <b> & `c`';
+    await page.evaluate((t) => {
+      const u = UC.find((x) => x.id === 'tester');
+      const h = u.connections.script.handoffs[0];
+      h.text = t;
+      const lines = u.code.script.text.split('\n');
+      lines[h.markerLine - 1] = lines[h.markerLine - 1].replace(/: .*$/, `: ${t}`);
+      u.code.script.text = lines.join('\n');
+    }, odd);
+    await open(page, 'tester');
+    await sheet(page).locator('.modes [data-m="build"]').click();
+    await expect(sheet(page).locator('.route .wpe li .t').first()).toHaveText(odd);
+    await expect(sheet(page).locator('.codewrap pre .hrow', { hasText: odd })).toHaveCount(1);
+    expect(await sheet(page).locator('.route b, .codewrap b').count()).toBe(0);
+  });
+
+  test('no route, list or exit line for a place without connections', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => { UC.find((x) => x.id === 'tester').connections.script = null; });
+    await open(page, 'tester');
+    await sheet(page).locator('.modes [data-m="build"]').click();
+    for (const q of ['.route', '.without', '.exitline', '.hrow']) await expect(sheet(page).locator(q), q).toHaveCount(0);
+    await expect(sheet(page).locator('.codewrap pre')).toHaveCount(1);
+  });
+
+  test('Build it passes colour contrast for tester and recording', async ({ page }) => {
+    for (const id of ['tester', 'recording']) {
+      await openBuild(page, id);
+      const r = await new AxeBuilder({ page }).include('#sheet').withRules(['color-contrast']).analyze();
+      expect(r.violations.map((v) => `${id}: ${v.nodes.map((x) => x.target.join(' ')).join(', ')}`)).toEqual([]);
+    }
   });
 });

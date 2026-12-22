@@ -87,7 +87,7 @@ export function connections(possibility, shared, repoRoot) {
       front: shared.FRONT?.[place] ?? [],
       without: caps.map((cap) => ({ cap, text: shared.WITHOUT?.[cap] ?? '' })),
       file,
-      lines: text.split('\n').length,
+      lines: text.split('\n').length - (text.endsWith('\n') ? 1 : 0),
     };
   }
   return out;

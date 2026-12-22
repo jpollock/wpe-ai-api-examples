@@ -231,3 +231,34 @@ main{max-width:1240px;margin:0 auto;padding:28px 24px 80px}
 .setup code{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
 .starthere{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:2px 10px}
 .startwhy{color:var(--ink)}
+/* ADR 0001 Amendment 8: the route to WP Engine AI, the "without" list, the code badges and the exit line */
+:root{--wpe:#0B5F8A;--wpe-bg:#E4F1F8}
+.valrow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.route{display:flex;flex-wrap:wrap;align-items:stretch;row-gap:6px}
+.route .hop{display:flex;flex-direction:column;justify-content:center;border-radius:var(--r-s);padding:8px 10px;font-size:13px;line-height:1.4;min-width:0}
+.route .ext{background:var(--panel);border:1.5px dashed #8A93A6;color:var(--ink-2)}
+.route .you{background:var(--panel);border:1.5px solid var(--ink-2)}
+.route .you code{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.route .you .sub{color:var(--muted);font-size:12px}
+.route .via{background:var(--paper);border:1.5px solid var(--line);color:var(--ink-2)}
+.route .wpe{flex:1 1 240px;background:var(--wpe-bg);border:1.5px solid var(--wpe);justify-content:flex-start}
+.route .tag,.without .tag{display:block;margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.route .you .tag{color:var(--ink-2)}
+.route .wpe .tag{color:var(--wpe)}
+.route .arr{align-self:center;padding:0 6px;color:var(--muted)}
+.route .wpe ol{margin:0;padding:0;list-style:none}
+.route .wpe li{display:flex;gap:8px;align-items:baseline;margin:3px 0}
+.route .wpe .n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--wpe);color:#fff;font-size:11px;font-weight:700}
+.route .wpe .t{display:block}
+.route .wpe .t::first-letter{text-transform:uppercase}
+.without{border:1.5px dashed #C9CFDB;border-radius:var(--r-s);background:#FAFBFD;padding:8px 12px;font-size:13px}
+.without .tag{color:var(--muted)}
+.without ul{margin:0;padding-left:18px;color:var(--ink-2)}
+.without li{margin:2px 0}
+.codewrap pre .hrow,.codewrap pre .xrow,.codewrap pre .hl{display:inline-block;min-width:100%;border-radius:3px}
+.codewrap pre .hrow,.codewrap pre .xrow{background:#173B4F;color:#9FE3F0}
+.codewrap pre .hl{background:rgba(95,208,224,.10);box-shadow:inset 3px 0 0 #5FD0E0}
+.codewrap pre .badge{display:inline-block;min-width:1.6em;margin-right:8px;padding:0 5px;border-radius:9px;background:#5FD0E0;color:var(--term);font:700 11px/1.6 var(--body);text-align:center}
+.exitline{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.exitline code{font-family:var(--mono);font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:900px){.valrow{grid-template-columns:1fr}}
