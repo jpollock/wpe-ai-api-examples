@@ -315,9 +315,15 @@ export function scanMessages(messages, deny = DENY, local = LOCAL_DENY) {
 
 /** Author and committer emails against the private names (Amendment 5, Decision 8). Returns ['<sha7> (identity)']. */
 export { trailerEmails };
-export function scanIdentities(identities, local = LOCAL_DENY) {
+// ADR 0004 Amendment 6: commits whose identity is already public and can't be removed. Full IDs only; each entry is
+// agreed in an amendment line. The commit-message scan still runs on them.
+export const IDENTITY_EXCEPTIONS = [
+  { id: '445e61298eed41fb903fbc716f9d59d77ec3d530', reason: 'GitHub web merge of PR #2 used the primary email; already public', agreed: '2026-12-21' },
+];
+export function scanIdentities(identities, local = LOCAL_DENY, exceptions = IDENTITY_EXCEPTIONS) {
   if (!local || !local.length) return [];
-  return identities.filter((m) => denyHit(m.split('\x00')[1] || '', 'identity', [], local)).map((m) => `${m.slice(0, 7)} (identity)`);
+  const skip = new Set(exceptions.map((e) => e.id).filter((id) => /^[0-9a-f]{40}$/.test(id)));
+  return identities.filter((m) => !skip.has(m.split('\x00')[0])).filter((m) => denyHit(m.split('\x00')[1] || '', 'identity', [], local)).map((m) => `${m.slice(0, 7)} (identity)`);
 }
 
 test('commit messages since the public snapshot are clean', (t) => {
@@ -398,6 +404,24 @@ test('.deny.local entries match inside words, two-word entries match whole words
   assert.ok(!JSON.stringify(scan('plantsite', 'a.md', [], PLANT_LOCAL)).includes('plantsite'));
   assert.deepEqual(scanIdentities(['abcdef01\x00me+plantsite@mailhost.net'], PLANT_LOCAL), ['abcdef0 (identity)']);
   assert.deepEqual(scanIdentities(['abcdef01\x00me@users.noreply.github.com'], PLANT_LOCAL), []);
+});
+// ---- ADR 0004 Amendment 6: known identity exceptions, by full commit ID only ----
+test('a known identity exception skips only its own full commit ID', () => {
+  const listed = 'a'.repeat(40), other = 'b'.repeat(40);
+  const hit = (id) => `${id}\x00me+plantsite@mailhost.net`;
+  const ex = [{ id: listed, reason: 'planted', agreed: '2026-12-21' }];
+  assert.deepEqual(scanIdentities([hit(listed)], PLANT_LOCAL, ex), [], 'the listed commit passes');
+  assert.deepEqual(scanIdentities([hit(other)], PLANT_LOCAL, ex), ['bbbbbbb (identity)'], 'any other commit still fails');
+  assert.deepEqual(scanIdentities([hit('a'.repeat(7))], PLANT_LOCAL, [{ id: 'a'.repeat(7), reason: 'short', agreed: '2026-12-21' }]), ['aaaaaaa (identity)'], 'a short ID never matches');
+});
+test('the identity exception list holds full commit IDs with a reason and a date, and nothing else', () => {
+  assert.ok(IDENTITY_EXCEPTIONS.length >= 1);
+  for (const e of IDENTITY_EXCEPTIONS) {
+    assert.deepEqual(Object.keys(e).sort(), ['agreed', 'id', 'reason']);
+    assert.match(e.id, /^[0-9a-f]{40}$/);
+    assert.match(e.agreed, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(!/@/.test(e.reason), 'no email in a reason');
+  }
 });
 test('readLocalDeny reads entries, skips comments, and is null with no file', () => {
   const dir = execFileSync('mktemp', ['-d'], { encoding: 'utf8' }).trim();
