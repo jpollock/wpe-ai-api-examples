@@ -62,7 +62,7 @@
     ]
   ],
   "code": {
-    "admin": "alt-text-sweep/wp-plugin/includes/suggest.php",
+    "admin": "alt-text-sweep/wp-plugin/includes/queue.php",
     "script": "alt-text-sweep/cli/alt-sweep.mjs"
   },
   "illustrative": {},

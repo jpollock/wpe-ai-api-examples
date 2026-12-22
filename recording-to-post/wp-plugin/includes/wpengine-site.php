@@ -52,6 +52,7 @@ if ( ! function_exists( 'aiex_site_post' ) ) {
 		if ( ! function_exists( 'wpe_auth_api_request' ) ) {
 			return new WP_Error( 'aiex_site_missing', 'The WP Engine request helper is not available on this site.' );
 		}
+		// WP Engine AI: the request leaves here (this site's WP Engine connection).
 		return aiex_site_finish( wpe_auth_api_request( aiex_site_url( $path ), aiex_site_args( $body, $timeout ) ), false );
 	}
 
@@ -67,6 +68,7 @@ if ( ! function_exists( 'aiex_site_post' ) ) {
 		if ( ! function_exists( 'wpe_auth_api_request_raw' ) ) {
 			return new WP_Error( 'aiex_site_missing', 'The WP Engine request helper is not available on this site.' );
 		}
+		// WP Engine AI: the request leaves here (this site's WP Engine connection).
 		return aiex_site_finish( wpe_auth_api_request_raw( aiex_site_url( $path ), aiex_site_args( $body, $timeout ) ), true );
 	}
 

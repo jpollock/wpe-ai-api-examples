@@ -43,7 +43,7 @@
     ]
   ],
   "code": {
-    "admin": "recording-to-post/wp-plugin/includes/chain.php"
+    "admin": "recording-to-post/wp-plugin/includes/steps.php"
   },
   "illustrative": {},
   "demo": [

@@ -465,16 +465,8 @@ test('READMEs carry the getting-started steps (ADR 0001 Amendment 6)', () => {
 });
 
 // ---- ADR 0001 Amendment 8: WP Engine AI handoff and exit markers ----
-// Places on a site credential are covered from Task 4 of the value-route plan, when their shown files change.
 function markedPlaces(c) {
-  const out = [];
-  for (const p of withCode(c)) {
-    for (const [place, rel] of Object.entries(p.code)) {
-      if ((p.credBy?.[place] ?? [])[0] === 'site') continue;
-      out.push({ p, place, rel });
-    }
-  }
-  return out;
+  return withCode(c).flatMap((p) => Object.entries(p.code).map(([place, rel]) => ({ p, place, rel })));
 }
 function sourceFiles(dir) {
   const out = [];
@@ -489,7 +481,7 @@ function sourceFiles(dir) {
 test('every place with repo code has valid WP Engine AI handoff markers (ADR 0001 Amendment 8)', () => {
   const caps = Object.keys(content.shared.CAPS);
   const places = markedPlaces(content);
-  assert.ok(places.length >= 6);
+  assert.ok(places.length >= 10);
   const errors = places.flatMap(({ rel }) => validateHandoffs(readHandoffs(fs.readFileSync(path.join(ROOT, rel), 'utf8')), caps, rel));
   assert.deepEqual(errors, []);
 });

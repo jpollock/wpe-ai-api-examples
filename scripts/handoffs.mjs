@@ -12,8 +12,11 @@ export const AUTH = { key: 'API key', signin: 'your sign-in', site: "this site's
 const linesOf = (text) => text.split(/\r?\n/);
 
 /** The 1-based number of the first non-blank line after index i, or null. */
+// The first line after a marker that is neither blank nor another marker, so stacked markers share one call.
 function nextCodeLine(lines, i) {
-  for (let j = i + 1; j < lines.length; j++) if (lines[j].trim() !== '') return j + 1;
+  for (let j = i + 1; j < lines.length; j++) {
+    if (lines[j].trim() !== '' && !HANDOFF.test(lines[j]) && !EXIT.test(lines[j])) return j + 1;
+  }
   return null;
 }
 

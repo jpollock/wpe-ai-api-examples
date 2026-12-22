@@ -57,3 +57,17 @@ test('a near-miss marker is not read', () => {
 test('AUTH maps each credential to its exit wording', () => {
   assert.deepEqual(AUTH, { key: 'API key', signin: 'your sign-in', site: "this site's WP Engine connection" });
 });
+
+test('a handoff and an exit stacked above one call both point at it', () => {
+  const text = [
+    'function draft() {',
+    "\t// WP Engine AI 1 [chat]: writes the page",
+    "\t// WP Engine AI: the request leaves here (this site's WP Engine connection).",
+    '\t$builder = wp_ai_client_prompt( $prompt );',
+    '}',
+  ].join('\n');
+  assert.equal(readHandoffs(text)[0].line, 4);
+  const [exit] = readExits(text, 'x.php');
+  assert.equal(exit.line, 4);
+  assert.equal(exit.code, '$builder = wp_ai_client_prompt( $prompt );');
+});

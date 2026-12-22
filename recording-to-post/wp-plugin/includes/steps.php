@@ -98,6 +98,7 @@ function rtp_transcribe( string $path, callable $request, ?int $seconds = null )
 	$audio = base64_encode( $bytes );
 	unset( $bytes );
 	$mime = rtp_audio_mime( $path );
+	// WP Engine AI 1 [speech]: turns the recording into a transcript
 	$body = rtp_body( $request( '/v1/audio/transcriptions', array( 'audio' => $audio, 'mime_type' => $mime ) ) );
 	unset( $audio );
 	if ( is_wp_error( $body ) ) {
@@ -116,6 +117,7 @@ function rtp_transcribe( string $path, callable $request, ?int $seconds = null )
  * @return array|WP_Error headline, summary, key_points (list of strings) and model.
  */
 function rtp_summarize( string $transcript, callable $request ) {
+	// WP Engine AI 2 [chat]: summarises the transcript into a draft post
 	$body = rtp_body( $request( '/v1/content/summarize', array( 'content' => $transcript ) ) );
 	if ( is_wp_error( $body ) ) {
 		return $body;
@@ -147,6 +149,7 @@ function rtp_summarize( string $transcript, callable $request ) {
  * @return array|WP_Error array( 'categories' => string[], 'tags' => string[] ), best first.
  */
 function rtp_suggest( string $transcript, array $category_names, array $tag_names, callable $request ) {
+	// WP Engine AI 3 [chat]: picks categories and tags from the ones the site already has
 	$body = rtp_body(
 		$request(
 			'/v1/content/suggest-taxonomy',
@@ -225,6 +228,7 @@ function rtp_speech_text( array $summary ): string {
  * @return array|WP_Error array( 'audio' => binary string )
  */
 function rtp_speak( string $text, callable $request_raw ) {
+	// WP Engine AI 4 [speech]: reads the summary aloud, as audio for the post
 	$res = $request_raw( '/v1/audio/speech', array( 'input' => $text, 'response_format' => 'wav' ) );
 	if ( is_wp_error( $res ) ) {
 		return $res;
