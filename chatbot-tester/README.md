@@ -43,6 +43,18 @@ node --env-file=.env chatbot-tester.mjs --site alpineoutfitters.example --compar
 
 It prints the questions that got fixed and the ones that got worse, for each model, then any questions added or removed since the last run. The first time there is nothing to compare, and it says so.
 
+## Run it on a schedule
+
+To catch a change in the chatbot's answers between client reviews, run it on a schedule. With cron, for example every Monday at 06:00:
+
+```
+0 6 * * 1 cd /path/to/chatbot-tester/cli && /path/to/node --env-file=.env chatbot-tester.mjs --site alpineoutfitters.example >> "$HOME/chatbot-tester.log" 2>&1
+```
+
+- cron starts with almost no `PATH`, so give the full path to `node`. `command -v node` prints it.
+- Run `node --env-file=.env check.mjs --site <your site>` by hand first: it checks the same settings and spends no credits.
+- Each run adds a file under `cli/runs/<host>/`, updates the scorecard, and costs credits as below.
+
 ## What it costs
 
 In a test run, answering the 6 example questions on the 3 example models cost about 35 credits. The grader, a fourth model, grades every answer and costs extra; the API doesn't report the credits for its calls. More questions, or longer answers, cost more.

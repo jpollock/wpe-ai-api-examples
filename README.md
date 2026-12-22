@@ -22,6 +22,14 @@ Inside each folder there is one subfolder per place the code runs: `wp-plugin/`,
 
 The WordPress plugins install from wp-admin: download their zips from the [latest release](https://github.com/jpollock/wpe-ai-api-examples/releases/latest) and upload them at **Plugins > Add New Plugin > Upload Plugin**.
 
+## Running them for real
+
+- **WordPress plugins** run inside WordPress, so there's nothing else to host.
+- **Scripts and CLIs** run on your computer. The [chatbot tester](chatbot-tester/README.md#run-it-on-a-schedule) and the [content gaps monthly run](content-gaps/README.md#run-it-every-month) also show how to run them on a schedule with cron.
+- **The Slack bot** runs on any always-on machine with Node 22: it needs no public address. See [Run it on a server](slack-answers/README.md#run-it-on-a-server).
+- **The content gaps owner page** stays on your own computer: it has no sign-in, and anyone who can open it can spend your credits.
+
+
 ## Credentials
 
 Each place uses one credential, and the folder's README says which:

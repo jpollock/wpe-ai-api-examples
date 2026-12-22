@@ -48,6 +48,20 @@ It writes two files next to the script, in `content-gaps/cli/`, whatever folder 
 
 A model judges each answer, so the counts vary between runs and are estimates. The temporary bots and sessions are deleted when the run ends. If you stop it with Ctrl+C (or it is told to stop), it deletes the temporary bots before it exits, and a second Ctrl+C exits at once. If it is killed with kill -9, a bot can be left behind: delete it in the WP Engine portal.
 
+### Run it every month
+
+With cron, for example at 07:00 on the first of each month:
+
+```
+0 7 1 * * cd /path/to/content-gaps/cli && /path/to/node --env-file=.env content-gaps.mjs --month $(date +\%Y-\%m) --all >> "$HOME/content-gaps.log" 2>&1
+```
+
+- cron starts with almost no `PATH`, so give the full path to `node`. `command -v node` prints it.
+- In a crontab, `%` starts a new line unless it's written `\%`, as above.
+- Unattended, pass `--all` or one `--site` for each site. Without them, more than 5 sites stops the run with exit code 2.
+- Run `node --env-file=.env check.mjs` by hand first: it checks the same settings and spends no credits.
+
+
 ## The owner page
 
 The owner page shows the open questions and takes the owner's answer by voice or by typing. It turns the answer into a short page, the owner approves it, and the bot uses it.
@@ -64,7 +78,7 @@ The answers go into a temporary knowledge base, "Owner's answers", that is delet
 
 If the page crashes or is killed with kill -9, an 'Owner's answers' knowledge base can be left behind. Delete it in the WP Engine portal.
 
-Keep this app on your own computer. Anyone who can open it can spend your credits.
+Keep this app on your own computer. Anyone who can open it can spend your credits. It has no sign-in, so don't put it on a server.
 
 ## Settings
 

@@ -59,6 +59,29 @@ After a restart, every thread starts again. A follow-up in an old thread works, 
 
 The bot answers from one site. For a second site, run a second copy with its own `SITE_URL` and its own Slack app.
 
+## Run it on a server
+
+The bot only makes outgoing connections, to Slack (Socket Mode) and to the API, so the machine it runs on needs no public address and no open port. Any always-on machine with Node 22 or later can run it. It has no packages to install and writes no files.
+
+Whatever keeps it running has to:
+
+- **Start it again if it stops.** If the connection to Slack drops, the bot reconnects by itself. It exits on its own only when a token or the key is refused (exit code 1), and restarting won't fix that: correct the setting it names.
+- **Stop it with SIGTERM, and wait for it.** On SIGTERM it deletes its sessions and its agent, then exits with code 143. A forced stop (SIGKILL, or `kill -9`) leaves them behind, to delete in the WP Engine portal.
+- **Pass the settings.** The four settings in `.env.example` can come from a `.env` file or from the environment. Without a `.env` file, start it with `node bot.mjs`.
+
+Threads are held in memory, so a restart forgets them (see Stopping and restarting).
+
+With Docker, from `slack-answers/slack-bot`, after `node --env-file=.env check.mjs` passes:
+
+```
+docker run -d --name site-answers --init --restart unless-stopped --stop-timeout 30 \
+  --env-file .env -v "$PWD":/app:ro -w /app node:22-alpine node bot.mjs
+```
+
+- `docker logs -f site-answers` shows `Listening.` once it's connected.
+- `docker stop site-answers` sends SIGTERM and gives the bot up to 30 seconds to delete its sessions and agent.
+- Docker reads `.env` as it is: no quotes around the values.
+
 ## Settings
 
 | Variable | Folder | What it is |
