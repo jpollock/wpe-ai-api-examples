@@ -22,16 +22,16 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 const safe = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// The script's options. check.mjs reads the same ones, so the two can't drift.
+export const OPTIONS = {
+  site: { type: 'string' },
+  compare: { type: 'string' },
+  questions: { type: 'string', default: join(HERE, 'questions.example.json') },
+  instructions: { type: 'string', default: join(HERE, 'instructions.example.txt') },
+};
+
 function readOptions(argv) {
-  const { values } = parseArgs({
-    args: argv,
-    options: {
-      site: { type: 'string' },
-      compare: { type: 'string' },
-      questions: { type: 'string', default: join(HERE, 'questions.example.json') },
-      instructions: { type: 'string', default: join(HERE, 'instructions.example.txt') },
-    },
-  });
+  const { values } = parseArgs({ args: argv, options: OPTIONS });
   if (!values.site) throw new UserError('Say which site to test: --site alpineoutfitters.example');
   if (values.compare !== undefined && values.compare !== 'last') throw new UserError('--compare only takes "last".');
   return values;
