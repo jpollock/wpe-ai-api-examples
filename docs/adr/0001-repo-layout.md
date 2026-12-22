@@ -342,3 +342,69 @@ Amendment 6 added a `check.mjs` to each folder with a Node script and a Start he
 - **List checks in each content file.** Rejected: it would drift from the repo, which is the problem that Amendment 5 solved for zips.
 - **Link to the README instead of showing the command.** Rejected: the gallery's job is to let someone copy the next step without leaving the page.
 - **Mark Start here by ordering the tiles.** Rejected: the order means nothing to a reader without a label.
+
+## Amendment 8 (2026-12-22, agreed by the maintainer): examples mark their handoffs to WP Engine AI, and the gallery shows the route and what it replaces
+
+### Context
+The gallery's Build it view shows each place's code and credential, but not what WP Engine AI does for the reader. In most places the shown file doesn't make the request itself: it calls a helper in the same folder (`wpengine.mjs`, `mcp.mjs`, `wpengine-site.php`, or the WordPress AI Client). So the reader can't see where the connection happens or how much work sits behind it.
+
+### Decision
+1. **Handoff markers in code.** Each place shows one file: the file where its handoffs to WP Engine AI are made (its `code` entry in the content files). A line in that file that hands work to WP Engine AI gets a comment on the line above it:
+   - JavaScript and PHP form: `// WP Engine AI <n> [<capability>]: <what WP Engine AI does here>`.
+   - `<n>` numbers the handoffs from 1, in the order the story is told, not the order of the lines.
+   - `<capability>` is a key from `gallery/content/shared.json` `CAPS`, or `site` (defined in Decision 4).
+   - The text says what WP Engine AI does, in plain words, for example "searches this site's knowledge base and answers with its sources". It doesn't describe the reader's code.
+   - Markers sit at the call in the shown file, even when that call goes through a helper (`grade` → `chat`). The text describes what WP Engine AI does behind the helper.
+   - Helper files carry only exit markers, never numbered handoffs. So helper copies stay byte-identical, and the numbers belong to the place.
+   - Numbering is per place, which is the same as per shown file.
+2. **Exit marker.** In each place's folder (for example `cli/` or `wp-plugin/`), each line where a request leaves for WP Engine AI gets:
+   - `// WP Engine AI: the request leaves here (<how it's authorised>).`
+   - The parenthesis is one of: `API key`, `your sign-in`, or `this site's WP Engine connection`.
+   - Helper copies keep identical comments (ADR 0003).
+   - Where the WordPress AI Client sends the request, the exit marker sits on the `wp_ai_client_prompt(` call.
+   - A folder has one or more exit markers, all with the same parenthesis. For example, `wpengine-site.php` has two send paths (`wpe_auth_api_request` and `_raw`), and campaign has two `wp_ai_client_prompt(` calls (text and image). The page lists each one.
+3. **Found, not declared.** At build time, `gallery/lib/render.mjs` adds a `connections` entry for each place:
+   - `{ handoffs: [{ n, cap, text, line }], exit: { file, line, code, auth } }`, read from the shown file and the files in its folder.
+   - Same pattern as `zips` and `checks` (Amendments 5 and 7).
+4. **The "without" list.** `shared.json` gains `WITHOUT`, one entry per capability key plus `site` ("the site's own connection"). Each entry is one or two short lines saying what the reader would otherwise set up or buy for that capability.
+   - A place shows the entries for the distinct capabilities its handoffs use, in the order they first appear.
+   - A place whose credential is `site` also shows the `site` entry, last. Markers never use `[site]`.
+   - Every line is checked before it's merged against the public AI API documentation and the example code. The pull request lists the source for each line.
+   - A line with no source is reworded until it has one, or dropped. The maintainer signs off the final table in the pull request.
+5. **The route.** `shared.json` gains `ROUTE`, a hop template for each credential type:
+   - `key`: your code → HTTPS with `AI_API_KEY` → WP Engine AI.
+   - `signin`: your code → your sign-in → WP Engine MCP server → the plugin's ability on each site → that site's connection → WP Engine AI.
+   - `site`: the plugin → the site's WP Engine connection → WP Engine AI.
+   - Front hops by place: `bot` adds Slack (Socket Mode) in front; `node` adds the owner's browser → this server; `editor` adds the browser block (`block.js`) → the plugin's REST route.
+   - Third parties are drawn as outlined, neutral boxes.
+   - The WP Engine AI box lists the place's handoffs, numbered, using their marker text.
+6. **The page.** In Build it, each place shows, in this order:
+   - the route;
+   - the "without" list beside it (stacked below it at 390 px);
+   - the code, with the marker comment lines shown as labelled rows that carry the number badge, and the next code line highlighted;
+   - a line under the code naming the exit marker's file and line, and quoting its code.
+   - Badges carry their number as text, so the meaning doesn't depend on colour.
+7. **Tests.**
+   - **Repo tests:**
+     - every place with real code has at least one handoff marker;
+     - numbers in a file run 1..k with no gaps or repeats;
+     - every capability key exists in `WITHOUT`;
+     - each place's folder has exactly one exit marker, and its parenthesis is one of the three allowed values;
+     - helper copies stay byte-identical.
+   - **Build tests:** the exact `connections` map for every place.
+   - **Browser tests:**
+     - each place shows its route, list, badges and exit line;
+     - badge numbers match the route items;
+     - the 390 px layout has no sideways scroll;
+     - contrast passes.
+
+### Consequences
+- When code changes, the badges move with it. Renumbering or relabelling is a comment edit.
+- Readers on GitHub see the handoffs and the exit line without opening the gallery.
+- The "without" lines are the only value claims on the page, and they're reviewed in one place.
+- The deck grows. The build warns if it passes 250 KB.
+
+### Alternatives considered
+- **Markers declared in the gallery content files** (a label and some text to find each line by). Rejected: readers of the code on GitHub see nothing, and a renamed function silently breaks the match.
+- **A hand-drawn diagram for each place.** Rejected: it would drift from the code.
+- **A hand-written "without" list for each place.** Rejected: it means seven or more lists to fact-check and keep current, where one keyed list is checked once.
