@@ -224,3 +224,5 @@ The author and committer check (Amendment 5, Decision 8) fails on that commit, a
 - **Delete and re-create the repository.** Rejected: it loses both pull requests and the v0.1.0 release, which is too much cost for an email address that's already exposed.
 - **Allow the email itself.** Rejected: it would put the email in the repo, and it would let every future commit with that email through.
 - **Keep the exception in the untracked `.deny.local`.** Rejected: the exception is about a public commit, so there's nothing to hide, and a visible list is easier to review.
+
+2026-12-22, agreed by the maintainer: the PR #3 web merge (`3134e8c556f442d9e243c6cd579f7d48e814c03b`) had the same cause and gets the same treatment, as a second entry in `IDENTITY_EXCEPTIONS`. Turning on GitHub's "Keep my email addresses private" setting stops further entries.

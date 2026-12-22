@@ -319,6 +319,7 @@ export { trailerEmails };
 // agreed in an amendment line. The commit-message scan still runs on them.
 export const IDENTITY_EXCEPTIONS = [
   { id: '445e61298eed41fb903fbc716f9d59d77ec3d530', reason: 'GitHub web merge of PR #2 used the primary email; already public', agreed: '2026-12-21' },
+  { id: '3134e8c556f442d9e243c6cd579f7d48e814c03b', reason: 'GitHub web merge of PR #3 used the primary email; already public', agreed: '2026-12-22' },
 ];
 export function scanIdentities(identities, local = LOCAL_DENY, exceptions = IDENTITY_EXCEPTIONS) {
   if (!local || !local.length) return [];
