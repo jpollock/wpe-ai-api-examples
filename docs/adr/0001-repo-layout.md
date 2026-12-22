@@ -425,18 +425,19 @@ A short narrated video explains the AI API to people new to APIs: what it is, th
    - `captions`: a WebVTT captions file's URL.
    - `poster`: a still image's URL, shown before play.
    - `length`: the running time as `m:ss`.
-   - `blurb`: one or two sentences shown beside the video.
+   - `heading`: a short heading shown beside the video.
+   - `blurb`: one or two sentences shown under the heading.
    - `note` (optional): one line shown under the player, for example how the video was made.
    All but `note` are required. Each URL is root-relative (`/…`), `https://`, or `http://localhost` / `http://127.0.0.1` with a port. Anything else, a missing field, or a `length` not shaped `m:ss` stops the build with a message naming the field. The copy lives in this file, not in `shared.json`, so the repo carries no text about a video it doesn't have.
-3. **Where it shows.** In `#showroom .intro`, beside the heading and the existing line, on the right:
-   - a `<video controls preload="metadata" playsinline>` with the poster, and a `<track kind="captions" srclang="en" label="English" default>`, so captions are on from the start;
-   - the blurb in the left column, under the existing line;
-   - under the player, `<length> · captions on`, then the note if there is one.
-   Above 900 px the intro is two columns, the video about 40% of the width at 16:9. At 900 px and narrower the video stacks under the text at full width. The tiles stay where they are.
-4. **No escaping needed.** The deck host decodes entity text inside its frame, so the page carries none (the existing build test). Instead of escaping, the build refuses values that would need it: `blurb`, `note` and `length` may not contain `<`, `>` or `&`, and URLs may not contain spaces, quotes, `<`, `>` or `&`. URLs go in attributes only.
+3. **Where it shows.** In a band of its own, between `#showroom .intro` and the tiles: a `<section class="explainer">` on the gallery's dark panel colour, with rounded corners.
+   - On the left: the heading, the blurb, then `<length> · captions on` and the note if there is one.
+   - On the right, about 60% of the band: a `<video controls preload="metadata" playsinline>` with the poster, and a `<track kind="captions" srclang="en" label="English" default>`, so captions are on from the start.
+   - At 900 px and narrower the video stacks under the text at full width.
+   - The intro above it is unchanged. The dark band gives a light video a clear edge, and the width keeps the text inside the video readable.
+4. **No escaping needed.** The deck host decodes entity text inside its frame, so the page carries none (the existing build test). Instead of escaping, the build refuses values that would need it: `heading`, `blurb`, `note` and `length` may not contain `<`, `>` or `&`, and URLs may not contain spaces, quotes, `<`, `>` or `&`. URLs go in attributes only.
 5. **Tests.**
    - **Build tests:** unset, the output has no `<video` and no element with the `explainer` class; set with a good fixture, the output has the video, track and poster with the fixture's values, escaped; each bad case fails the build with the field named (missing field, `javascript:` URL, plain `http://` to a non-local host, `length` of `3 minutes`, a `<` in the blurb, a quote in a URL). Fixtures use root-relative paths and `example.com`, so no new host enters the repo.
-   - **Browser tests** (built with the fixture): the video element has `controls`, the poster and a default English captions track; at 390 px the video is below the text and there is no sideways scroll; at 1280 px the video is beside the text; the blurb and the length line pass contrast.
+   - **Browser tests** (built with the fixture): the video element has `controls`, the poster and a default English captions track; the band sits below the intro and above the tiles; at 1280 px the video is right of the heading and takes over half the band; at 390 px the video is below the text and there is no sideways scroll; the band's text passes contrast.
 
 ### Consequences
 - Public builds look the same. The only change in them is a few CSS rules nothing uses.
@@ -450,5 +451,8 @@ A short narrated video explains the AI API to people new to APIs: what it is, th
 - **Keys in `shared.json`, empty in the public repo.** Rejected: the repo would carry the copy for a video that only some builds have, and a stray commit with real URLs would put deck-host paths in the public repo.
 - **A link to the video instead of a player.** Rejected: the point is to watch it before the tiles, on the same page.
 - **Captions off by default.** Rejected: decks are often read with the sound off.
+- **The video beside the intro heading, at 40% of the width** (the first build). Rejected after seeing it on the deck: it hung off the corner like a sidebar, the light video had no edge against the light page, and the text inside it was too small to read.
 
 Revised 2026-12-22 during the build, before merge: item 4 refuses values that would need escaping, because the deck host decodes entity text.
+
+Revised 2026-12-22 by the maintainer after seeing the first build on the deck: item 3 moves the video into a dark band of its own, and item 2 adds `heading`.

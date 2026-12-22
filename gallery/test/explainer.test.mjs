@@ -39,7 +39,12 @@ test('unset, the page has no video markup', () => {
 test('set, the page has the video, captions track and poster from the settings file', () => {
   const html = build({ GALLERY_EXPLAINER: FIXTURE });
   const s = good();
-  assert.ok(html.includes('<div class="intro explainer">'));
+  assert.ok(html.includes('<div class="intro">'), 'the intro is unchanged');
+  const intro = html.indexOf('<div class="intro">');
+  const band = html.indexOf('<section class="explainer" aria-labelledby="x-h">');
+  const tiles = html.indexOf('<div class="showroom">');
+  assert.ok(intro < band && band < tiles, 'the band sits between the intro and the tiles');
+  assert.ok(html.includes(`<h2 id="x-h">${s.heading}</h2>`));
   const video = /<video [^>]*>/.exec(html)?.[0] ?? '';
   for (const attr of ['controls', 'preload="metadata"', 'playsinline', `poster="${s.poster}"`]) assert.ok(video.includes(attr), attr);
   assert.ok(html.includes(`<source src="${s.video}" type="video/mp4">`));
@@ -60,6 +65,8 @@ test('the note is optional', () => {
 
 const bad = [
   ['missing field', (s) => delete s.captions, 'captions'],
+  ['missing heading', (s) => delete s.heading, 'heading'],
+  ['a > in the heading', (s) => (s.heading = 'Watch > read'), 'heading'],
   ['javascript: URL', (s) => (s.video = 'javascript:alert(1)'), 'video'],
   ['plain http to a non-local host', (s) => (s.poster = 'http://example.com/p.png'), 'poster'],
   ['protocol-relative URL', (s) => (s.video = '//example.com/v.mp4'), 'video'],

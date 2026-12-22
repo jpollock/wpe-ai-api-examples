@@ -46,9 +46,7 @@ const page = read('src/template.html')
   .replace('/*{{CSS}}*/', () => read('src/gallery.css'))
   .replace('/*{{JS}}*/', () => read('src/gallery.js'))
   .replace('{{DATA}}', () => data)
-  .replace('{{EXPLAINER_CLASS}}', () => ex.cls)
-  .replace('{{EXPLAINER_BLURB}}', () => ex.blurb)
-  .replace('{{EXPLAINER_VIDEO}}', () => ex.video);
+  .replace('{{EXPLAINER}}', () => ex);
 
 const html = `<!--\n${FRONTMATTER}\n-->\n${page}`;
 mkdirSync(dirname(outFile), { recursive: true });
