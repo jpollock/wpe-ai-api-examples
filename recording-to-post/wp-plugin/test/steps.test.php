@@ -180,6 +180,15 @@ t( 'model text is escaped in the body, and the audio block is left out when ther
 	t_true( ! str_contains( $post['content'], 'wp:audio' ), 'no audio block' );
 } );
 
+t( 'title and excerpt drop script and style contents, not just their tags (Plugin Check)', function () {
+	$sum             = t_summary();
+	$sum['headline'] = '<script>alert(1)</script>Why we started';
+	$sum['summary']  = "<style>p{}</style>The founder\n explains.";
+	$post            = rtp_map_summary( $sum, 'x', null );
+	t_same( 'Why we started', $post['title'] );
+	t_same( 'The founder explains.', $post['excerpt'] );
+} );
+
 // ---- Taxonomy ------------------------------------------------------------------------------
 
 t( 'suggest-taxonomy sends the site category and tag names and returns names with confidences', function () {

@@ -279,8 +279,8 @@ function rtp_map_summary( array $summary, string $transcript, ?array $audio ): a
 	}
 
 	return array(
-		'title'   => trim( strip_tags( (string) $summary['headline'] ) ),
-		'excerpt' => trim( strip_tags( (string) $summary['summary'] ) ),
+		'title'   => wp_strip_all_tags( (string) $summary['headline'], true ),
+		'excerpt' => wp_strip_all_tags( (string) $summary['summary'], true ),
 		'content' => $content,
 	);
 }
