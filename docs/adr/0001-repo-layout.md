@@ -412,3 +412,43 @@ The gallery's Build it view shows each place's code and credential, but not what
 - **One column of cards, "Instead of" under each.** Rejected: it looks the same at every width but is longer on desktop, and the two sides aren't side by side.
 
 Revised 2026-12-22, before merge, by the maintainer after comparing three layouts on the built page: items 5, 6 and 7 now describe the chips route and the paired rows.
+
+## Amendment 9 (2026-12-22, agreed by the maintainer): an optional explainer video at the top of the gallery
+
+### Context
+A short narrated video explains the AI API to people new to APIs: what it is, the ways in, and what they could build. It's a good first stop before the tiles. The video is made outside this repo and isn't published with it, and at several megabytes it can't be inlined in the one-file page (ADR 0002). The page has to point at a video hosted next to the deck, and only builds that have one should show it.
+
+### Decision
+1. **Off unless set.** `gallery/build.mjs` reads one optional environment variable, `GALLERY_EXPLAINER`, the path to a JSON file outside the repo. Unset, the page has no video markup at all. Public builds and CI never set it.
+2. **The file.** It holds:
+   - `video`: the MP4's URL.
+   - `captions`: a WebVTT captions file's URL.
+   - `poster`: a still image's URL, shown before play.
+   - `length`: the running time as `m:ss`.
+   - `blurb`: one or two sentences shown beside the video.
+   - `note` (optional): one line shown under the player, for example how the video was made.
+   All but `note` are required. Each URL is root-relative (`/…`), `https://`, or `http://localhost` / `http://127.0.0.1` with a port. Anything else, a missing field, or a `length` not shaped `m:ss` stops the build with a message naming the field. The copy lives in this file, not in `shared.json`, so the repo carries no text about a video it doesn't have.
+3. **Where it shows.** In `#showroom .intro`, beside the heading and the existing line, on the right:
+   - a `<video controls preload="metadata" playsinline>` with the poster, and a `<track kind="captions" srclang="en" label="English" default>`, so captions are on from the start;
+   - the blurb in the left column, under the existing line;
+   - under the player, `<length> · captions on`, then the note if there is one.
+   Above 900 px the intro is two columns, the video about 40% of the width at 16:9. At 900 px and narrower the video stacks under the text at full width. The tiles stay where they are.
+4. **No escaping needed.** The deck host decodes entity text inside its frame, so the page carries none (the existing build test). Instead of escaping, the build refuses values that would need it: `blurb`, `note` and `length` may not contain `<`, `>` or `&`, and URLs may not contain spaces, quotes, `<`, `>` or `&`. URLs go in attributes only.
+5. **Tests.**
+   - **Build tests:** unset, the output has no `<video` and no element with the `explainer` class; set with a good fixture, the output has the video, track and poster with the fixture's values, escaped; each bad case fails the build with the field named (missing field, `javascript:` URL, plain `http://` to a non-local host, `length` of `3 minutes`, a `<` in the blurb, a quote in a URL). Fixtures use root-relative paths and `example.com`, so no new host enters the repo.
+   - **Browser tests** (built with the fixture): the video element has `controls`, the poster and a default English captions track; at 390 px the video is below the text and there is no sideways scroll; at 1280 px the video is beside the text; the blurb and the length line pass contrast.
+
+### Consequences
+- Public builds look the same. The only change in them is a few CSS rules nothing uses.
+- A build that publishes the deck with the video has to set `GALLERY_EXPLAINER` every time. A build without it drops the video silently, which is correct for public builds and easy to forget for the deck. The maintainer's publish notes carry the command.
+- The video, captions and still live on the deck host, next to the deck. If they move, the file's URLs change and the deck is rebuilt.
+- The deck grows by under 1 KB.
+
+### Alternatives considered
+- **Inline the video in the page.** Rejected: several megabytes against a page that warns at 250 KB.
+- **Insert the block after the build, outside the repo.** Rejected: a second copy of the intro markup outside the tests, and nothing in the repo would know the page can carry a video.
+- **Keys in `shared.json`, empty in the public repo.** Rejected: the repo would carry the copy for a video that only some builds have, and a stray commit with real URLs would put deck-host paths in the public repo.
+- **A link to the video instead of a player.** Rejected: the point is to watch it before the tiles, on the same page.
+- **Captions off by default.** Rejected: decks are often read with the sound off.
+
+Revised 2026-12-22 during the build, before merge: item 4 refuses values that would need escaping, because the deck host decodes entity text.
