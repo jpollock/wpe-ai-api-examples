@@ -423,8 +423,9 @@ test('the browser opener runs without a shell, with the URL as one argument; BRO
 
 test('the folder holds only the agreed files, and no API key is named anywhere in alt-text-sweep', () => {
   const cli = join(import.meta.dirname, '..');
-  assert.deepEqual(readdirSync(cli).filter((f) => !f.startsWith('.')).sort(), ['alt-sweep.mjs', 'mcp.mjs', 'signin.mjs', 'test']);
-  assert.deepEqual(readdirSync(join(cli, 'test')).sort(), ['alt-sweep.test.mjs', 'mcp.test.mjs', 'signin.test.mjs']);
+  // check.mjs and its test: ADR 0001 Amendment 6.
+  assert.deepEqual(readdirSync(cli).filter((f) => !f.startsWith('.')).sort(), ['alt-sweep.mjs', 'check.mjs', 'mcp.mjs', 'signin.mjs', 'test']);
+  assert.deepEqual(readdirSync(join(cli, 'test')).sort(), ['alt-sweep.test.mjs', 'check.test.mjs', 'mcp.test.mjs', 'signin.test.mjs']);
   const key = ['AI_API', 'KEY'].join('_');
   const walk = (dir) => readdirSync(dir).flatMap((e) => { const p = join(dir, e); return statSync(p).isDirectory() ? walk(p) : [p]; });
   const hits = walk(join(cli, '..')).filter((p) => readFileSync(p, 'utf8').includes(key));
