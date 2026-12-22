@@ -1,0 +1,8 @@
+{
+  "video": "/media/explainer.mp4",
+  "captions": "/media/explainer.vtt",
+  "poster": "https://example.com/media/explainer-poster.png",
+  "length": "2:56",
+  "blurb": "New to the API? Start with this short video: what it is, the ways in, and what you could build.",
+  "note": "A fixture note line."
+}

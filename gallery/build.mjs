@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadContent, validate } from './lib/content.mjs';
 import { toPageData, embedJSON } from './lib/render.mjs';
+import { readExplainer, explainerMarkup } from './lib/explainer.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -18,6 +19,18 @@ if (errors.length) {
   process.exit(1);
 }
 
+// ADR 0001 Amendment 9: an optional explainer video, set only by builds that have one.
+let explainer = null;
+if (process.env.GALLERY_EXPLAINER) {
+  try {
+    explainer = readExplainer(process.env.GALLERY_EXPLAINER);
+  } catch (e) {
+    console.error(`GALLERY_EXPLAINER is not valid: ${e.message}`);
+    process.exit(1);
+  }
+}
+const ex = explainerMarkup(explainer);
+
 const read = (rel) => readFileSync(`${HERE}${rel}`, 'utf8');
 const data = embedJSON(toPageData(content, REPO_ROOT));
 const FRONTMATTER = [
@@ -32,7 +45,10 @@ const FRONTMATTER = [
 const page = read('src/template.html')
   .replace('/*{{CSS}}*/', () => read('src/gallery.css'))
   .replace('/*{{JS}}*/', () => read('src/gallery.js'))
-  .replace('{{DATA}}', () => data);
+  .replace('{{DATA}}', () => data)
+  .replace('{{EXPLAINER_CLASS}}', () => ex.cls)
+  .replace('{{EXPLAINER_BLURB}}', () => ex.blurb)
+  .replace('{{EXPLAINER_VIDEO}}', () => ex.video);
 
 const html = `<!--\n${FRONTMATTER}\n-->\n${page}`;
 mkdirSync(dirname(outFile), { recursive: true });
