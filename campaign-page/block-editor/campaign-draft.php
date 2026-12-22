@@ -234,7 +234,7 @@ if ( ! function_exists( 'campaign_page_make_draft' ) ) {
 			return new WP_Error( 'campaign_page_no_image', $reason );
 		}
 
-		// WP Engine AI 3 [image]: if no image came back, asks the image endpoint directly, through the site's connection
+		// WP Engine AI 3 [image]: if no image came back and the alt text or recording plugin is also active, asks the image endpoint directly through the site's connection
 		$res = $fallback_post(
 			'/v1/images/generations',
 			array(

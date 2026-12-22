@@ -504,3 +504,16 @@ test('helper files carry no numbered handoff markers', () => {
   assert.ok(files.length >= 9);
   assert.deepEqual(files.filter((f) => readHandoffs(fs.readFileSync(f, 'utf8')).length).map((f) => path.relative(ROOT, f)), []);
 });
+
+// Final review: marker text claims no more than the code does.
+test('the alt text handoff says the API gets the image and its title, not the page', () => {
+  const [h] = readHandoffs(fs.readFileSync(path.join(ROOT, 'alt-text-sweep/wp-plugin/includes/queue.php'), 'utf8'));
+  assert.match(h.text, /\btitle\b/);
+  assert.doesNotMatch(h.text, /\bpage\b/);
+});
+test('the campaign image fallback handoff says when it runs', () => {
+  for (const f of ['campaign-page/wp-plugin/campaign-draft.php', 'campaign-page/block-editor/campaign-draft.php']) {
+    const h = readHandoffs(fs.readFileSync(path.join(ROOT, f), 'utf8')).find((x) => x.n === 3);
+    assert.match(h.text, /alt text or recording plugin is (also )?active/, f);
+  }
+});
