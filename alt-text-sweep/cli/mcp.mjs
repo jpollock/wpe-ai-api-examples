@@ -109,6 +109,7 @@ async function post(message, { withSession = true, signal } = {}) {
     if (session.id) headers['mcp-session-id'] = session.id;
   }
   try {
+    // WP Engine AI: the request leaves here (your sign-in).
     return await deps.fetch(mcpUrl(), { method: 'POST', headers, body: JSON.stringify(message), signal: signal ?? AbortSignal.timeout(CALL_TIMEOUT_MS) });
   } catch (e) {
     const why = e?.cause?.message || e?.cause?.code || e?.message || String(e);

@@ -321,5 +321,6 @@ function alt_text_sweep_pending_ids( int $max = 200 ): array {
 
 /** The request function used live: the shared site helper. */
 function alt_text_sweep_live_request( array $body ) {
+	// WP Engine AI 1 [image]: looks at the image and writes alt text for it, from the image and its title; you write no prompt
 	return aiex_site_post( '/v1/images/alt-text', $body );
 }

@@ -64,6 +64,7 @@ const hostOf = (url) => { try { return new URL(url).host; } catch { return Strin
  * connection is the listing's wp_connection_status (absent when the person hasn't connected); check.mjs reports both.
  */
 export async function listSites(call) {
+  // WP Engine AI 1 [abilities]: lists every account and site your one sign-in reaches
   const accounts = await call('list_accounts', {});
   const ids = (Array.isArray(accounts?.accounts) ? accounts.accounts : []).map((a) => String(a?.account_id ?? a?.id ?? '')).filter(Boolean);
   const sites = [], seen = new Set(), warnings = [];
@@ -131,6 +132,7 @@ const runAbility = (call, site, name, input) => call('run_site_ability', { site_
 
 /** Does the site list both abilities? Throws McpToolError (not_personally_connected, and so on) from the listing. */
 async function hasPlugin(call, site) {
+  // WP Engine AI 2 [abilities]: checks the alt text plugin's actions are on the site
   const r = await call('list_site_abilities', { site_id: site.id, account_id: site.account, detail: 'compact' });
   const names = new Set((Array.isArray(r?.abilities) ? r.abilities : []).map((a) => (typeof a === 'string' ? a : a?.name)));
   return names.has(AUDIT) && names.has(QUEUE);
@@ -147,6 +149,7 @@ async function queueAll(call, site) {
   for (;;) {
     let out;
     try {
+      // WP Engine AI 4 [abilities]: runs the plugin's queue action; the plugin asks WP Engine AI for each suggestion
       out = abilityOutput(await runAbility(call, site, QUEUE, { limit: QUEUE_LIMIT, dry_run: false }), 'remaining');
     } catch (e) {
       if (needsSignIn(e)) throw e;
@@ -180,6 +183,7 @@ function errorText(e) {
 async function checkSite(call, site, queue) {
   try {
     if (!(await hasPlugin(call, site))) return { notInstalled: true };
+    // WP Engine AI 3 [abilities]: runs the plugin's audit there to count images with no alt text
     const audit = abilityOutput(await runAbility(call, site, AUDIT, { limit: 1 }), 'missing_alt');
     const missing = Number(audit.missing_alt);
     if (!Number.isFinite(missing)) throw new McpToolError(AUDIT, 'unexpected_response', 'the audit gave no missing_alt count');

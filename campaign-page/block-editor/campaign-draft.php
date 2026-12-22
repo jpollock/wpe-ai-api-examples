@@ -158,6 +158,8 @@ if ( ! function_exists( 'campaign_page_make_draft' ) ) {
 			return new WP_Error( 'campaign_page_no_ai_client', 'The WordPress AI Client is not available on this site.' );
 		}
 		try {
+			// WP Engine AI 1 [chat]: writes the campaign page from the brief
+			// WP Engine AI: the request leaves here (this site's WP Engine connection).
 			$builder = campaign_page_prefer_model( wp_ai_client_prompt( $prompt ), CAMPAIGN_PAGE_TEXT_MODEL );
 			$result  = $builder->generate_text_result();
 			if ( is_wp_error( $result ) ) {
@@ -175,6 +177,8 @@ if ( ! function_exists( 'campaign_page_make_draft' ) ) {
 			return new WP_Error( 'campaign_page_no_ai_client', 'The WordPress AI Client is not available on this site.' );
 		}
 		try {
+			// WP Engine AI 2 [image]: makes the page's hero image
+			// WP Engine AI: the request leaves here (this site's WP Engine connection).
 			$builder = campaign_page_prefer_model( wp_ai_client_prompt( $prompt ), CAMPAIGN_PAGE_IMAGE_MODEL );
 			$result  = $builder->generate_image_result();
 			if ( is_wp_error( $result ) ) {
@@ -230,6 +234,7 @@ if ( ! function_exists( 'campaign_page_make_draft' ) ) {
 			return new WP_Error( 'campaign_page_no_image', $reason );
 		}
 
+		// WP Engine AI 3 [image]: if no image came back and the alt text or recording plugin is also active, asks the image endpoint directly through the site's connection
 		$res = $fallback_post(
 			'/v1/images/generations',
 			array(

@@ -39,6 +39,7 @@ function makeApi(fetchImpl) {
   return async (method, path, body) => {
     const key = process.env.AI_API_KEY;
     if (!key) throw new Error('Set AI_API_KEY in .env (copy .env.example). It needs Full access.');
+    // WP Engine AI: the request leaves here (API key).
     const res = await fetchImpl(API + path, {
       method,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -78,6 +79,7 @@ export function otherMatchesNote(others, id) {
 
 // Ask the bot one question and wait for its answer.
 async function askBot(api, bot, question) {
+  // WP Engine AI 4 [agents]: opens a conversation and asks the visitor's question
   const session = await api('POST', '/sessions', { agent: bot.id });
   try {
     await api('POST', `/sessions/${session.id}/events`, {
@@ -127,12 +129,15 @@ let running = null; // what stopServer cleans up
 export async function startServer({ port = 4400, host = '127.0.0.1', fetchImpl = globalThis.fetch } = {}) {
   const api = makeApi(fetchImpl);
   const siteUrl = process.env.SITE_URL;
+  // WP Engine AI 1 [kb]: finds the knowledge base WP Engine keeps for this site
   const siteKb = await findKnowledgeBase(api, siteUrl);
+  // WP Engine AI 2 [collections]: makes a separate collection for the owner's answers
   const created = await api('POST', '/kb/collections', { name: `Owner's answers ${Date.now()}` });
   const ownerKb = created.collection ?? created;
   let bot = null;
   let server = null;
   try {
+    // WP Engine AI 3 [agents]: makes a chatbot that searches both
     bot = await api('POST', '/agents', {
       name: `teach-your-site-${Date.now()}`,
       model: BOT_MODEL,
@@ -156,10 +161,12 @@ export async function startServer({ port = 4400, host = '127.0.0.1', fetchImpl =
       return { answer: answer.replace(unknown, ''), known: !unknown.test(answer) };
     },
     async transcribe(audio) {
+      // WP Engine AI 5 [speech]: turns the owner's spoken answer into text
       const { text } = await api('POST', '/audio/transcriptions', { audio: audio.toString('base64'), mime_type: 'audio/wav' });
       return { text };
     },
     async draft({ question, answer }) {
+      // WP Engine AI 6 [chat]: writes the owner's answer up as a short page
       const { choices } = await api('POST', '/chat/completions', {
         model: WRITER_MODEL,
         max_tokens: 2000,
@@ -173,6 +180,7 @@ export async function startServer({ port = 4400, host = '127.0.0.1', fetchImpl =
     // The owner's answer goes into the temporary collection only.
     async teach({ question, title, body, questionId }) {
       const id = `answer-${Date.now()}`;
+      // WP Engine AI 7 [collections]: adds the page to the owner's collection, so the chatbot finds it next time
       await api('POST', `/kb/collections/${ownerKb.id}/documents`, { id, title, type: 'page', content: `${title}\n\nQuestion: ${question}\n\n${body}` });
       await until(async () => (await searchOwner(title)).some((hit) => hit.id === id));
       const file = process.env.HANDOFF_FILE;

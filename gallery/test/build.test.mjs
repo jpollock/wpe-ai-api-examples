@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { inlineCode, toPageData, embedJSON, pluginZips } from '../lib/render.mjs';
+import { inlineCode, toPageData, embedJSON, pluginZips, setupChecks, connections } from '../lib/render.mjs';
+import { AUTH } from '../../scripts/handoffs.mjs';
 import { loadContent } from '../lib/content.mjs';
 
 const GALLERY = fileURLToPath(new URL('..', import.meta.url));
@@ -64,6 +65,36 @@ test('pluginZips matches a place only when its folder is one the builder zips', 
   assert.deepEqual(pluginZips({ repoDir: 'y', places: ['admin'] }, dirs, plugins), {});
 });
 
+// ADR 0001 Amendment 7: the setup check each place's folder carries, found at build time.
+const ENV = 'node --env-file=.env check.mjs';
+test('toPageData finds each place\'s setup check and its command (ADR 0001 Amendment 7)', () => {
+  const data = toPageData(loadContent(), ROOT);
+  const checks = Object.fromEntries(data.possibilities.map((p) => [p.id, p.checks]));
+  assert.deepEqual(checks, {
+    alt: { script: { folder: 'alt-text-sweep/cli/', command: 'node check.mjs', env: false } },
+    gaps: { script: { folder: 'content-gaps/cli/', command: ENV, env: true }, node: { folder: 'content-gaps/server/', command: ENV, env: true } },
+    tester: { script: { folder: 'chatbot-tester/cli/', command: ENV, env: true } },
+    recording: {},
+    slack: { bot: { folder: 'slack-answers/slack-bot/', command: ENV, env: true } },
+    brain: { script: { folder: 'agency-brain/cli/', command: ENV, env: true } },
+    campaign: {},
+  });
+});
+
+test('setupChecks matches only a folder with a check.mjs, and the command follows .env.example', () => {
+  const root = mkdtempSync(join(tmpdir(), 'checks-'));
+  for (const d of ['x/cli', 'x/server', 'x/wp-plugin']) mkdirSync(join(root, d), { recursive: true });
+  writeFileSync(join(root, 'x/cli/check.mjs'), '');
+  writeFileSync(join(root, 'x/cli/.env.example'), '');
+  writeFileSync(join(root, 'x/server/check.mjs'), '');
+  const dirs = { script: 'cli/', node: 'server/', admin: 'wp-plugin/' };
+  assert.deepEqual(setupChecks({ repoDir: 'x', places: ['script', 'node', 'admin'] }, dirs, root), {
+    script: { folder: 'x/cli/', command: ENV, env: true },
+    node: { folder: 'x/server/', command: 'node check.mjs', env: false },
+  });
+  assert.deepEqual(setupChecks({ repoDir: 'y', places: ['script'] }, dirs, root), {});
+});
+
 test('build output', () => {
   execFileSync('node', [join(GALLERY, 'build.mjs')], { cwd: ROOT, stdio: 'pipe' });
   const html = readFileSync(join(GALLERY, 'dist/possibilities.html'), 'utf8');
@@ -102,4 +133,62 @@ test('build exits 1 and prints errors when content is invalid', () => {
     () => execFileSync('node', [join(GALLERY, 'build.mjs')], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, GALLERY_CONTENT_DIR: dir, GALLERY_OUT: join(dir, 'out.html') } }),
     (e) => e.status === 1 && /tester/.test(String(e.stderr)) && /say/.test(String(e.stderr)),
   );
+});
+
+// ADR 0001 Amendment 8: each place's route to WP Engine AI, worked out from the code markers.
+test('toPageData gives each place its connections (ADR 0001 Amendment 8)', () => {
+  const data = toPageData(loadContent(), ROOT);
+  const by = Object.fromEntries(data.possibilities.map((p) => [p.id, p]));
+  const pick = (c) => ({
+    handoffs: c.handoffs.map((h) => [h.n, h.cap, h.line]),
+    exits: c.exits.map((e) => [e.file, e.auth]),
+    without: c.without.map((w) => w.cap),
+  });
+  assert.deepEqual(pick(by.tester.connections.script), {
+    handoffs: [[1, 'kb', 169], [2, 'agents', 83], [3, 'agents', 89], [4, 'chat', 50]],
+    exits: [['chatbot-tester/cli/wpengine.mjs', 'API key']],
+    without: ['kb', 'agents', 'chat'],
+  });
+  const site = "this site's WP Engine connection";
+  assert.deepEqual(pick(by.recording.connections.admin), {
+    handoffs: [[1, 'speech', 102], [2, 'chat', 121], [3, 'chat', 153], [4, 'speech', 232]],
+    exits: [['recording-to-post/wp-plugin/includes/wpengine-site.php', site], ['recording-to-post/wp-plugin/includes/wpengine-site.php', site]],
+    without: ['speech', 'chat', 'site'],
+  });
+  const tester = by.tester.connections.script;
+  assert.equal(tester.file, 'chatbot-tester/cli/chatbot-tester.mjs');
+  assert.deepEqual(tester.via, ['HTTPS with AI_API_KEY']);
+  assert.deepEqual(tester.front, []);
+  assert.equal(typeof tester.without[0].text, 'string');
+  for (const p of data.possibilities) {
+    for (const place of Object.keys(p.code)) {
+      const c = p.connections[place];
+      assert.ok(c && c.handoffs.length > 0, `${p.id}/${place} has handoffs`);
+      assert.ok(c.exits.length > 0, `${p.id}/${place} has exits`);
+      for (const e of c.exits) assert.equal(e.auth, AUTH[p.credBy[place][0]], `${e.file}:${e.line}`);
+    }
+  }
+});
+
+test('a place with illustrative code gets null connections', () => {
+  const { shared } = loadContent();
+  const p = { id: 'fx', repoDir: 'fx', places: ['script'], credBy: { script: ['key'] }, code: {}, illustrative: { script: 'console.log(1)' } };
+  assert.deepEqual(connections(p, shared, ROOT), { script: null });
+});
+
+test('without lists site last for a site-credential place, and never for a key place', () => {
+  const data = toPageData(loadContent(), ROOT);
+  for (const p of data.possibilities) {
+    for (const [place, c] of Object.entries(p.connections)) {
+      const caps = c.without.map((w) => w.cap);
+      if (p.credBy[place][0] === 'site') assert.equal(caps.at(-1), 'site', `${p.id}/${place}`);
+      else assert.ok(!caps.includes('site'), `${p.id}/${place}`);
+      assert.equal(new Set(caps).size, caps.length, `${p.id}/${place} caps are distinct`);
+    }
+  }
+});
+
+test('the built page stays under 250 KB', () => {
+  execFileSync('node', [join(GALLERY, 'build.mjs')], { cwd: ROOT, stdio: 'pipe' });
+  assert.ok(statSync(join(GALLERY, 'dist/possibilities.html')).size < 250 * 1024);
 });

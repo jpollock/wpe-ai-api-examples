@@ -52,7 +52,7 @@
     ]
   ],
   "code": {
-    "editor": "campaign-page/block-editor/block.js",
+    "editor": "campaign-page/block-editor/campaign-draft.php",
     "admin": "campaign-page/wp-plugin/campaign-draft.php"
   },
   "illustrative": {},

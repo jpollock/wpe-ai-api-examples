@@ -39,6 +39,7 @@ const redact = (text) => {
 export async function api(method, path, body) {
   const key = process.env.AI_API_KEY;
   if (!key) throw new UserError(KEY_HELP);
+  // WP Engine AI: the request leaves here (API key).
   const res = await fetch(API + path, {
     method,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

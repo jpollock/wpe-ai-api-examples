@@ -46,6 +46,7 @@ function readJson(file, what) {
 }
 
 async function grade({ question, expect }, answer) {
+  // WP Engine AI 4 [chat]: a second model grades the answer, on the same API key
   const reply = await chat(GRADER, GRADING_RULES, `Question: ${question}\nCorrect answer: ${expect}\nChatbot's answer: ${answer}`);
   return { passed: reply.startsWith('PASS'), reason: reply.replace(/^(PASS|FAIL):\s*/, '') };
 }
@@ -78,11 +79,13 @@ export function interruptHandler({ exit = (code) => process.exit(code), bots = l
 }
 
 async function testModel(model, questions, instructions, knowledgeBase) {
+  // WP Engine AI 2 [agents]: makes a temporary chatbot that searches that knowledge base
   const bot = await createBot(model, instructions, knowledgeBase);
   liveBots.add(bot);
   try {
     const results = [];
     for (const item of questions) {
+      // WP Engine AI 3 [agents]: asks the chatbot a question; WP Engine AI runs the search and writes the answer
       const result = await ask(bot, item.question);
       const { passed, reason } = await grade(item, result.answer);
       console.log(`${passed ? 'PASS' : 'FAIL'}  ${model}  ${item.question}`);
@@ -162,6 +165,7 @@ export async function main(argv) {
   const questions = readJson(options.questions, 'the questions');
   const instructions = readFileSync(options.instructions, 'utf8');
 
+  // WP Engine AI 1 [kb]: finds the knowledge base WP Engine keeps for this site
   const knowledgeBase = await findKnowledgeBase(host);
   if (knowledgeBase.others > 0) {
     console.log(otherMatchesNote(knowledgeBase.others, knowledgeBase.id));

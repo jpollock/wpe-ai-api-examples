@@ -199,3 +199,28 @@ Clarified while implementing (2026-12-21), after a re-review; none of these loos
 - **Fail the commit scan whenever no root is found.** Rejected: the private mirror has no root, and its tests must still pass.
 
 Decisions (maintainer, 2026-12-21): agreed.
+
+## Amendment 6 (2026-12-21, agreed by the maintainer): a known identity exception
+
+### Context
+Pull request #2 was merged with GitHub's merge button. The merge commit (`445e61298eed41fb903fbc716f9d59d77ec3d530`) carries the maintainer's primary email instead of the no-reply address. The commit is public. Rewriting `main` wouldn't remove it, because the pull request still links to it.
+
+The author and committer check (Amendment 5, Decision 8) fails on that commit, and it would keep failing on every run from now on, which hides any new failure.
+
+### Decision
+1. `test/guards.test.mjs` holds a list of known identity exceptions. Each entry is a full 40-character commit ID with a one-line reason and the date the maintainer agreed it.
+2. The author and committer check skips a commit only when its full ID is on that list. The commit-message scan still runs on it.
+3. The first and only entry is `445e61298eed41fb903fbc716f9d59d77ec3d530`: "GitHub web merge of PR #2 used the primary email; already public; agreed 2026-12-21."
+4. A new entry needs its own amendment line here. The list never holds an email, a name or a pattern; it holds commit IDs only.
+5. Tests prove the exception is narrow. A planted identity hit on a listed ID passes. The same hit on any other ID fails, and a short (7-character) ID doesn't match. A second test checks that every entry is a full ID with a reason and a date, and holds no email.
+
+### Consequences
+- The check goes green again, and it still catches any new commit with a private identity.
+- The public file names a commit that's already public, and doesn't repeat the email.
+- Merges are made by fast-forwarding `main` locally and pushing. If the web merge button is used, the account's "Keep my email addresses private" setting has to be on, so GitHub uses the no-reply address.
+
+### Alternatives considered
+- **Force-push `main` back to the last branch commit.** Rejected: the pull request still links to the merge commit, so the email stays findable, and public `main` is rewritten.
+- **Delete and re-create the repository.** Rejected: it loses both pull requests and the v0.1.0 release, which is too much cost for an email address that's already exposed.
+- **Allow the email itself.** Rejected: it would put the email in the repo, and it would let every future commit with that email through.
+- **Keep the exception in the untracked `.deny.local`.** Rejected: the exception is about a public commit, so there's nothing to hide, and a visible list is easier to review.
