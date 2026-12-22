@@ -50,17 +50,39 @@ test('check.mjs never imports the browser sign-in', () => {
   assert.doesNotMatch(imports, /\blogin\b|openBrowser|signIn/);
 });
 
-test('each site gets its state from the listing', async () => {
+test('each site gets its state; sites that are not ready are left out, as the CLI leaves them out', async () => {
   const lines = await runChecks([], deps());
   assert.deepEqual(texts(lines), [
     'OK|Node 22.11.0',
-    'OK|You can reach 4 sites.',
+    'OK|You can reach 4 sites. 1 is ready.',
     'OK|example.com is ready.',
-    'Fix|example.net needs HTTPS turned on first.',
-    "Fix|example.org isn't connected for you. Open https://example.org/wp-admin and connect your WordPress account.",
-    'Fix|cedarvale.example reports "connection_pending". Open the site\'s connection page in the WP Engine AI settings.',
+    'OK|example.net is left out: it needs HTTPS turned on first.',
+    'OK|example.org is left out: it isn\'t connected for you. Open https://example.org/wp-admin and connect your WordPress account to include it.',
+    'OK|cedarvale.example is left out: it reports "connection_pending". Open the site\'s connection page in the WP Engine AI settings.',
   ]);
+  assert.equal(exitCode(lines), 0);
+});
+
+test('no ready site is a Fix', async () => {
+  const lines = await runChecks([], deps({ call: fakeCall(SITES.slice(1)).call }));
+  assert.ok(texts(lines).includes("Fix|None of your 3 sites is ready. Connect your WordPress account on a site, or turn on HTTPS, to include it."));
   assert.equal(exitCode(lines), 1);
+});
+
+test('more than 5 sites without --site or --all is a Fix, as the CLI stops there; --all makes it OK', async () => {
+  const many = ['https://a.example', 'https://b.example', 'https://c.example', 'https://d.example', 'https://e.example', 'https://f.example']
+    .map((url, i) => site(`m${i}`, url, { wp_connection_status: 'connected' }));
+  const lines = await runChecks(['--report'], deps({ call: fakeCall(many).call }));
+  assert.ok(texts(lines).includes('Fix|You can reach 6 sites. Run with --site <name> for one site, or --all for every site.'));
+  const all = await runChecks(['--report', '--all'], deps({ call: fakeCall(many).call }));
+  assert.equal(exitCode(all), 0);
+});
+
+test('--site on a site that is not ready is a Fix', async () => {
+  const https = await runChecks(['--site', 'example.net'], deps());
+  assert.deepEqual(texts(https).slice(2), ['Fix|example.net needs HTTPS turned on first.']);
+  const unconnected = await runChecks(['--site', 'example.org'], deps());
+  assert.deepEqual(texts(unconnected).slice(2), ["Fix|example.org isn't connected for you. Open https://example.org/wp-admin and connect your WordPress account."]);
 });
 
 test('only list_accounts and list_account_sites are called', async () => {
@@ -83,7 +105,7 @@ test('an account that cannot be listed is a Fix, and the other sites are still c
 
 test('--site checks one site with the CLI matching; an unknown name is a Fix with the CLI message', async () => {
   const one = await runChecks(['--queue', '--site', 'example.com'], deps());
-  assert.deepEqual(texts(one).slice(1), ['OK|You can reach 4 sites.', 'OK|example.com is ready.']);
+  assert.deepEqual(texts(one).slice(1), ['OK|You can reach 4 sites. 1 is ready.', 'OK|example.com is ready.']);
   assert.equal(exitCode(one), 0);
   const none = await runChecks(['--site', 'nowhere.test'], deps());
   assert.ok(texts(none).some((t) => t.startsWith('Fix|No site matches "nowhere.test".')));

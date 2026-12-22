@@ -107,7 +107,7 @@ From `alt-text-sweep/cli/`, after you sign in:
 node check.mjs
 ```
 
-It lists each site your sign-in reaches and whether it's ready, needs HTTPS turned on first, or isn't connected for you. It only reads, spends no credits and never opens a browser. It doesn't check that AI is turned on for a site or that the plugin is installed; `--report` shows both.
+It lists each site your sign-in reaches and whether it's ready, needs HTTPS turned on first, or isn't connected for you. Like the CLI, it leaves out the sites that aren't ready, so it fails only when none is ready, or when you can reach more than 5 sites and need `--site` or `--all`. It only reads, spends no credits and never opens a browser. It doesn't check that AI is turned on for a site or that the plugin is installed; `--report` shows both.
 
 ### Run it
 

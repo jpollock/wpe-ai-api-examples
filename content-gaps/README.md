@@ -21,8 +21,10 @@ cp .env.example .env        # then paste your key after AI_API_KEY=
 node --env-file=.env check.mjs
 ```
 
+Then, from there, the server folder:
+
 ```
-cd content-gaps/server
+cd ../server
 cp .env.example .env        # AI_API_KEY, SITE_URL, and HANDOFF_FILE
 node --env-file=.env check.mjs
 ```

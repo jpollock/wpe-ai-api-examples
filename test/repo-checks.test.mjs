@@ -436,6 +436,9 @@ test('READMEs carry the getting-started steps (ADR 0001 Amendment 6)', () => {
     const folders = readme.startsWith('content-gaps') ? 2 : 1; // content-gaps has two folders, cli and server
     assert.ok(copies <= folders, `${readme}: cp .env.example .env appears ${copies} times`);
   }
+  // Code blocks in one section run in order, so only the first may cd from the repo root (final review).
+  const gapsCheck = section(read('content-gaps/README.md'), 'Check your setup').text;
+  assert.equal(gapsCheck.split('cd content-gaps/').length - 1, 1, 'content-gaps: a second cd from the repo root fails when pasted in order');
   const plugins = [
     { readme: 'alt-text-sweep/README.md', mains: ['alt-text-sweep/wp-plugin/alt-text-sweep.php'] },
     { readme: 'recording-to-post/README.md', mains: ['recording-to-post/wp-plugin/recording-to-post.php'] },
