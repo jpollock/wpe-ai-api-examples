@@ -165,6 +165,27 @@ test.describe('opens', () => {
     await expect(repo).toContainText(`${campaign.repoDir}/`);
     for (const place of campaign.places) await expect(repo.locator('.repofolders')).toContainText(shared.REPO_DIR[place]);
   });
+
+  test('each plugin place says how to install its release zip, and other places do not', async ({ page }) => {
+    const releases = 'https://github.com/jpollock/wpe-ai-api-examples/releases/latest';
+    for (const id of ['alt', 'recording', 'campaign', 'gaps', 'brain']) {
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+      await open(page, id);
+      await sheet(page).locator('.modes [data-m="build"]').click();
+      const sections = sheet(page).locator('#m-build details.place-d');
+      for (const [i, place] of byId[id].places.entries()) {
+        const s = sections.nth(i);
+        if (!(await s.evaluate((e) => e.open))) await s.locator('summary').click();
+        const zip = byId[id].zips[place];
+        if (!zip) { await expect(s.locator('.install'), `${id}/${place}`).toHaveCount(0); continue; }
+        await expect(s.locator('.install')).toHaveText(`Install it: download ${zip} from the latest release, then in wp-admin choose Plugins > Add New Plugin > Upload Plugin.`);
+        const link = s.locator('.install a');
+        await expect(link).toHaveAttribute('href', releases);
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', 'noopener');
+      }
+    }
+  });
 });
 
 test.describe('demo', () => {

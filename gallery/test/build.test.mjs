@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { inlineCode, toPageData, embedJSON } from '../lib/render.mjs';
+import { inlineCode, toPageData, embedJSON, pluginZips } from '../lib/render.mjs';
 import { loadContent } from '../lib/content.mjs';
 
 const GALLERY = fileURLToPath(new URL('..', import.meta.url));
@@ -41,6 +41,27 @@ test('toPageData inlines code for every possibility', () => {
   for (const p of data.possibilities) {
     for (const place of p.places) assert.equal(typeof p.code[place].text, 'string', `${p.id}/${place}`);
   }
+});
+
+test('toPageData names the release zip for each plugin place, from the zip builder list (ADR 0001 Amendment 5)', () => {
+  const data = toPageData(loadContent(), ROOT);
+  const zips = Object.fromEntries(data.possibilities.map((p) => [p.id, p.zips]));
+  assert.deepEqual(zips, {
+    alt: { admin: 'alt-text-sweep.zip' },
+    gaps: {},
+    tester: {},
+    recording: { admin: 'recording-to-post.zip' },
+    slack: {},
+    brain: {},
+    campaign: { admin: 'campaign-page.zip', editor: 'campaign-page-block.zip' },
+  });
+});
+
+test('pluginZips matches a place only when its folder is one the builder zips', () => {
+  const plugins = [{ slug: 'one', dir: 'x/wp-plugin', main: 'one.php' }];
+  const dirs = { admin: 'wp-plugin/', editor: 'block-editor/', script: 'cli/' };
+  assert.deepEqual(pluginZips({ repoDir: 'x', places: ['admin', 'editor', 'script'] }, dirs, plugins), { admin: 'one.zip' });
+  assert.deepEqual(pluginZips({ repoDir: 'y', places: ['admin'] }, dirs, plugins), {});
 });
 
 test('build output', () => {

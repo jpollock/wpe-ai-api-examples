@@ -88,6 +88,9 @@ function copyText(text,btn){const label=btn.dataset.label||(btn.dataset.label=bt
  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=label,1600);},()=>{btn.textContent="Copy failed";setTimeout(()=>btn.textContent=label,1600);});}
 const setInert=on=>[...document.body.children].forEach(el=>{if(el.id!=="sheet"&&el.tagName!=="SCRIPT")el.inert=on;});
 const cloneLine=()=>repoUrl?`git clone ${repoUrl}`:null;
+const releaseUrl=repoUrl?`${repoUrl.replace(/\.git$/,"")}/releases/latest`:null;
+// ADR 0001 Amendment 5: a plugin installs from its release zip.
+const installLine=(uc,p)=>{const zip=uc.zips&&uc.zips[p];return zip&&releaseUrl?`<p class="install"><b>Install it:</b> download <code>${esc(zip)}</code> from the <a href="${esc(releaseUrl)}" target="_blank" rel="noopener">latest release</a>, then in wp-admin choose Plugins > Add New Plugin > Upload Plugin.</p>`:"";};
 let stopStage=null,lastFocus=null,pMode="call";
 const FOCUSABLE='button:not([disabled]),a[href],summary,input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function codeBlock(uc,p){
@@ -124,7 +127,7 @@ function openPossibility(id){
   </section>
   <div class="bgrid">
    <div class="places">${uc.places.map((p,i)=>`<details class="place-d" ${i===0?"open":""}><summary><span class="pname">${esc(PLACES[p])}</span><span class="pneeds"><span class="sr">needs </span>${credFor(uc,p).map(c=>credTag(c)).join(`<span class="and">and</span>`)}</span></summary>
-    <div class="pbody"><p class="inrepo">${uc.code[p]&&!uc.code[p].illustrative?"Lives in":"Would live in"}: <code>${esc(uc.repoDir)}/${esc(REPO_DIR[p])}</code></p><p class="why">${esc(whyFor(uc,p))}</p>
+    <div class="pbody"><p class="inrepo">${uc.code[p]&&!uc.code[p].illustrative?"Lives in":"Would live in"}: <code>${esc(uc.repoDir)}/${esc(REPO_DIR[p])}</code></p><p class="why">${esc(whyFor(uc,p))}</p>${installLine(uc,p)}
      ${credFor(uc,p).map(c=>`<p class="credhow">${credTag(c)} ${CRED[c].name!==CRED[c].short?`<b>Technically a ${esc(CRED[c].name.toLowerCase())}.</b> `:""}${esc(CRED[c].how)}</p>`).join("")}
      ${codeBlock(uc,p)}</div></details>`).join("")}</div>
    <div class="side">

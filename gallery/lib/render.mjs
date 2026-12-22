@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PLUGINS } from '../../scripts/plugin-zips.mjs';
 
 /**
  * For each place a possibility builds, return the code text to show.
@@ -20,13 +21,27 @@ export function inlineCode(possibility, repoRoot) {
   return out;
 }
 
+/**
+ * For each place whose folder is a plugin the release zips (ADR 0001 Amendment 5), the zip's name.
+ * Worked out from the zip builder's list, so the page can't name a zip the release doesn't have.
+ */
+export function pluginZips(possibility, repoDirs, plugins = PLUGINS) {
+  const out = {};
+  for (const place of possibility.places ?? []) {
+    const dir = `${possibility.repoDir}/${String(repoDirs[place] ?? '').replace(/\/$/, '')}`;
+    const plugin = plugins.find((p) => p.dir === dir);
+    if (plugin) out[place] = `${plugin.slug}.zip`;
+  }
+  return out;
+}
+
 /** The data the page embeds: shared lists plus each possibility with its code resolved. */
 export function toPageData(content, repoRoot) {
   return {
     shared: content.shared,
     possibilities: content.possibilities.map((p) => {
       const { illustrative: _illustrative, ...rest } = p;
-      return { ...rest, code: inlineCode(p, repoRoot) };
+      return { ...rest, code: inlineCode(p, repoRoot), zips: pluginZips(p, content.shared.REPO_DIR) };
     }),
   };
 }

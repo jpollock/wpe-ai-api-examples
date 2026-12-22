@@ -201,6 +201,9 @@ main{max-width:1240px;margin:0 auto;padding:28px 24px 80px}
 .pbody{padding:0 18px 18px}
 .pbody .why{margin:0 0 10px;font-size:15px;color:var(--ink-2)}
 .inrepo{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.install{margin:0 0 10px;font-size:15px;color:var(--ink-2)}
+.install code{font-family:var(--mono);font-size:13px;background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-s);padding:1px 6px;color:var(--ink)}
+.install a{color:inherit}
 .credhow{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
 .credhow b{color:var(--ink)}
 .codelabel{margin:12px 0 0;font-size:13px;color:var(--muted)}
