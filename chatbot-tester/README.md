@@ -11,11 +11,23 @@ The script builds a temporary stand-in for the chatbot on each of three models, 
 - An API key with **Full access**. Put it in `.env` as `AI_API_KEY`. In the WP Engine User Portal, go to **AI → Gateways & API → API Keys**, select **Create API Key**, choose the **Account** key type and **Full access**, and copy the key. It's shown only once.
 - Node 22 or later. There is nothing to install.
 
-## Run it
+## Check your setup
+
+Run the check before the first run. It only reads: it changes nothing and spends no credits.
 
 ```
 cd chatbot-tester/cli
 cp .env.example .env        # then paste your key after AI_API_KEY=
+node --env-file=.env check.mjs --site alpineoutfitters.example
+```
+
+It takes the same options as the script and prints one line per item: `OK`, or `Fix:` with what to do. Use your own site in place of the example. It can't tell whether the key has Full access; only a write shows that.
+
+## Run it
+
+From the same folder:
+
+```
 node --env-file=.env chatbot-tester.mjs --site alpineoutfitters.example
 ```
 

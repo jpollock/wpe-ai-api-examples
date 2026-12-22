@@ -6,15 +6,17 @@ The examples use fictional sites only (`summitderm.example`, `cedarvale.example`
 
 ## What's here
 
-| Folder | What it does | Where it runs |
-|---|---|---|
-| [`chatbot-tester/`](chatbot-tester/) | Tests a chatbot's answers before a client sees them: runs a set of standard questions on each chatbot model, scores the answers and shows what changed since the last run. | Script or CLI |
-| [`content-gaps/`](content-gaps/) | Finds the questions a site's content can't answer, ranks them in a monthly brief, and gives the site owner a page to answer them by voice or typing. | Script or CLI, Node app |
-| [`agency-brain/`](agency-brain/) | Indexes an agency's own runbooks and brand guides into a collection beside each client's site knowledge, then answers from both. | Script or CLI |
-| [`slack-answers/`](slack-answers/) | Answers questions in Slack from a site's knowledge base, with the source page. Each thread is one conversation. | Slack bot |
-| [`alt-text-sweep/`](alt-text-sweep/) | Suggests alt text for every image that lacks it, for an editor to review and approve in bulk. Runs in wp-admin, or across many sites from a CLI. | wp-admin plugin (PHP), Script or CLI |
-| [`recording-to-post/`](recording-to-post/) | Turns an audio recording of up to 15 minutes into a draft post with a summary, tags, the transcript and a spoken summary. | wp-admin plugin (PHP) |
-| [`campaign-page/`](campaign-page/) | Drafts an on-brand campaign page and its hero image from a short brief, ready for approval. | Block editor plugin (JS), wp-admin plugin (PHP) |
+**Start here:** [`chatbot-tester/`](chatbot-tester/) needs the least setup: one API key and one site with its knowledge base on. Every folder with a Node script has a `check.mjs` that checks your setup before the first run. It only reads and spends no credits.
+
+| Folder | What it does | Where it runs | Setup |
+|---|---|---|---|
+| [`chatbot-tester/`](chatbot-tester/) | Tests a chatbot's answers before a client sees them: runs a set of standard questions on each chatbot model, scores the answers and shows what changed since the last run. | Script or CLI | API key, one site with its knowledge base on |
+| [`content-gaps/`](content-gaps/) | Finds the questions a site's content can't answer, ranks them in a monthly brief, and gives the site owner a page to answer them by voice or typing. | Script or CLI, Node app | API key, sites with their knowledge base on |
+| [`agency-brain/`](agency-brain/) | Indexes an agency's own runbooks and brand guides into a collection beside each client's site knowledge, then answers from both. | Script or CLI | API key, client sites with their knowledge base on, your documents |
+| [`slack-answers/`](slack-answers/) | Answers questions in Slack from a site's knowledge base, with the source page. Each thread is one conversation. | Slack bot | API key, one site with its knowledge base on, a Slack app |
+| [`alt-text-sweep/`](alt-text-sweep/) | Suggests alt text for every image that lacks it, for an editor to review and approve in bulk. Runs in wp-admin, or across many sites from a CLI. | wp-admin plugin (PHP), Script or CLI | Plugin on each site with AI turned on; the CLI also needs your sign-in and your WordPress account connected on each site |
+| [`recording-to-post/`](recording-to-post/) | Turns an audio recording of up to 15 minutes into a draft post with a summary, tags, the transcript and a spoken summary. | wp-admin plugin (PHP) | Plugin on a site with AI turned on |
+| [`campaign-page/`](campaign-page/) | Drafts an on-brand campaign page and its hero image from a short brief, ready for approval. | Block editor plugin (JS), wp-admin plugin (PHP) | Plugin on a site with AI turned on, WordPress 7.1 or later |
 
 Inside each folder there is one subfolder per place the code runs: `wp-plugin/`, `block-editor/`, `cli/`, `server/` or `slack-bot/`.
 

@@ -402,3 +402,60 @@ test('plugin headers state WordPress and PHP minimums, MIT, no update source and
   }
   assert.equal(versions.size, 1, `one Version across the plugins, got ${[...versions].join(', ')}`);
 });
+
+// ---- ADR 0001 Amendment 6: getting started ----
+/** The text under a heading, up to the next heading of the same or a higher level. Null when the heading is absent. */
+function section(md, title) {
+  const lines = md.split('\n');
+  const start = lines.findIndex((l) => /^#{2,3} /.test(l) && l.replace(/^#+ /, '').trim() === title);
+  if (start < 0) return null;
+  const level = lines[start].match(/^#+/)[0].length;
+  const end = lines.findIndex((l, i) => i > start && /^#+ /.test(l) && l.match(/^#+/)[0].length <= level);
+  return { text: lines.slice(start, end < 0 ? undefined : end).join('\n'), at: md.indexOf(lines[start]) };
+}
+
+test('READMEs carry the getting-started steps (ADR 0001 Amendment 6)', () => {
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const node = [
+    { readme: 'chatbot-tester/README.md', check: 'node --env-file=.env check.mjs', runs: ['node --env-file=.env chatbot-tester.mjs'] },
+    { readme: 'content-gaps/README.md', check: 'node --env-file=.env check.mjs', runs: ['node --env-file=.env content-gaps.mjs', 'node --env-file=.env server.mjs'] },
+    { readme: 'agency-brain/README.md', check: 'node --env-file=.env check.mjs', runs: ['node --env-file=.env agency-brain.mjs'] },
+    { readme: 'slack-answers/README.md', check: 'node --env-file=.env check.mjs', runs: ['node --env-file=.env bot.mjs'] },
+    { readme: 'alt-text-sweep/README.md', check: 'node check.mjs', runs: ['node alt-sweep.mjs --report'] },
+  ];
+  for (const { readme, check, runs } of node) {
+    const md = read(readme);
+    const s = section(md, 'Check your setup');
+    assert.ok(s, `${readme}: no "Check your setup" section`);
+    assert.ok(s.text.includes(check), `${readme}: the section doesn't show ${check}`);
+    for (const run of runs) assert.ok(md.indexOf(run) > s.at, `${readme}: "Check your setup" must come before ${run}`);
+  }
+  // The copy step appears once per folder, so following the README never overwrites a filled-in .env.
+  for (const { readme } of node.slice(0, 4)) {
+    const copies = read(readme).split('cp .env.example .env').length - 1;
+    const folders = readme.startsWith('content-gaps') ? 2 : 1; // content-gaps has two folders, cli and server
+    assert.ok(copies <= folders, `${readme}: cp .env.example .env appears ${copies} times`);
+  }
+  const plugins = [
+    { readme: 'alt-text-sweep/README.md', mains: ['alt-text-sweep/wp-plugin/alt-text-sweep.php'] },
+    { readme: 'recording-to-post/README.md', mains: ['recording-to-post/wp-plugin/recording-to-post.php'] },
+    { readme: 'campaign-page/README.md', mains: ['campaign-page/wp-plugin/campaign-page.php', 'campaign-page/block-editor/campaign-block.php'] },
+  ];
+  for (const { readme, mains } of plugins) {
+    const s = section(read(readme), 'Before you start');
+    assert.ok(s, `${readme}: no "Before you start" section`);
+    assert.ok(s.text.includes('AI turned on'), `${readme}: "Before you start" doesn't say AI turned on`);
+    for (const main of mains) {
+      const h = pluginHeader(read(main));
+      assert.ok(s.text.includes(`WordPress ${h['Requires at least']} or later`), `${readme}: missing WordPress ${h['Requires at least']}`);
+      assert.ok(s.text.includes(`PHP ${h['Requires PHP']} or later`), `${readme}: missing PHP ${h['Requires PHP']}`);
+    }
+  }
+  const root = read('README.md');
+  assert.ok(root.split('\n').some((l) => l.startsWith('**Start here:**') && l.includes('](chatbot-tester/)')), 'root README: no Start here line linking chatbot-tester/');
+  const rows = root.split('\n').filter((l) => l.startsWith('| '));
+  const head = rows[0].split('|').map((c) => c.trim());
+  const col = head.indexOf('Setup');
+  assert.ok(col > 0, 'root README: the table has no Setup column');
+  for (const row of rows.slice(1)) assert.ok(row.split('|')[col]?.trim(), `root README: empty Setup cell in ${row.slice(0, 40)}`);
+});

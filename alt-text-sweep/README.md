@@ -6,7 +6,7 @@ Images with no alt text are an accessibility gap, and nobody has time to write a
 
 The plugin adds **Media > Accessibility**. It shows how many images have no alt text, a **Make suggestions** button and a review table. Each row has the image, an editable alt text box, **Accept** and **Skip**. **Approve all** accepts every row as it is shown, including your edits.
 
-### What you need
+### Before you start
 
 - A WP Engine site with AI turned on, on WordPress 6.9 or later and PHP 8.1 or later.
 - A user who can upload files (Administrator, Editor or Author). An Author sees and approves only their own images.
@@ -98,6 +98,16 @@ alpineoutfitters.example     not connected: https://alpineoutfitters.example/wp-
 ```
 
 Open the link while logged in to that site's wp-admin and confirm **Connect WordPress user**. At the end of the report the CLI prints `open their connect links to include them`. The other sites are still checked. A site without the plugin shows `plugin not installed (install alt-text-sweep on this site)`.
+
+### Check your setup
+
+From `alt-text-sweep/cli/`, after you sign in:
+
+```
+node check.mjs
+```
+
+It lists each site your sign-in reaches and whether it's ready, needs HTTPS turned on first, or isn't connected for you. It only reads, spends no credits and never opens a browser. It doesn't check that AI is turned on for a site or that the plugin is installed; `--report` shows both.
 
 ### Run it
 

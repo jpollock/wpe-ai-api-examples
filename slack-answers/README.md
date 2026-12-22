@@ -19,11 +19,23 @@ The bot runs on your own computer. It connects out to Slack (Socket Mode), so it
 
 Both tokens are secret. Keep them in `.env`, which Git ignores, and never paste them into a chat or a file you share.
 
-## Run it
+## Check your setup
+
+Run the check before you start the bot. It only reads: it changes nothing and spends no credits.
 
 ```
 cd slack-answers/slack-bot
 cp .env.example .env        # then fill in the four settings
+node --env-file=.env check.mjs
+```
+
+It checks the API key, the site's knowledge base and the shape of both Slack tokens, and asks Slack whether it accepts the bot token (`auth.test`, which changes nothing). Each line is `OK`, or `Fix:` with what to do. It can't tell whether the key has Full access; only a write shows that.
+
+## Run it
+
+From the same folder:
+
+```
 node --env-file=.env bot.mjs
 ```
 

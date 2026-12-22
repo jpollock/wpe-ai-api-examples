@@ -11,11 +11,23 @@ An agency keeps its own notes for each client: brand guides, runbooks, statement
 - An API key with **Full access**. Put it in `.env` as `AI_API_KEY`. In the WP Engine User Portal, go to **AI → Gateways & API → API Keys**, select **Create API Key**, choose the **Account** key type and **Full access**, and copy the key. It's shown only once.
 - Node 22 or later. There is nothing to install.
 
-## Run it
+## Check your setup
+
+Run the check before the first run. It only reads: it changes nothing and spends no credits.
 
 ```
 cd agency-brain/cli
 cp .env.example .env        # then paste your key after AI_API_KEY=
+node --env-file=.env check.mjs --client summitderm
+```
+
+It reads the clients file the way the script does (see below) and checks each client's site, or only the one you name with `--client`. Each line is `OK`, or `Fix:` with what to do. It can't tell whether the key has Full access; only a write shows that.
+
+## Run it
+
+From the same folder:
+
+```
 node --env-file=.env agency-brain.mjs index --client summitderm ./docs.example
 node --env-file=.env agency-brain.mjs ask --client summitderm "What tone do we use on their blog?"
 ```

@@ -6,7 +6,7 @@ An editor picks an audio recording in the Media Library and gets a draft post: a
 
 The plugin adds a **Create post from recording** row action on supported audio files in **Media > Library** (list view) and a **Recording to post** status column. The action isn't shown on other audio formats, or on the spoken-summary files this plugin makes itself.
 
-### What you need
+### Before you start
 
 - A WP Engine site with AI turned on, on WordPress 6.9 or later and PHP 8.1 or later.
 - A user who can edit posts (Administrator, Editor or Author) and can edit the recording. An Author sees the action only on their own recordings.
