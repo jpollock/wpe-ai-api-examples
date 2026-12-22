@@ -326,17 +326,16 @@ async function askCommand(client, question, { clients, here, pollMs }) {
   return 0;
 }
 
+// The script's options. check.mjs reads the same ones, so the two can't drift.
+export const OPTIONS = {
+  client: { type: 'string' },
+  clients: { type: 'string' },
+  forget: { type: 'boolean', default: false },
+};
+
 // Returns the exit code. A problem the person running it can fix is thrown as a UserError.
 export async function main(argv, { here = HERE, pollMs = 1000, readyEveryMs = 2000, readyUpToMs = 60000 } = {}) {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      client: { type: 'string' },
-      clients: { type: 'string' },
-      forget: { type: 'boolean', default: false },
-    },
-  });
+  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: OPTIONS });
   const client = values.client?.trim().toLowerCase();
   const [command, ...rest] = positionals;
   if (!values.forget && !['index', 'ask'].includes(command)) {

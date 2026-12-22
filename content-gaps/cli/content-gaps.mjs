@@ -20,16 +20,16 @@ const BOT_MODEL = 'anthropic/claude-haiku-5-5';
 const BOT_INSTRUCTIONS = "You answer visitors' questions using only this site's knowledge base. Search it before you answer. "
   + "If the site doesn't cover the question, say so plainly. Keep answers under 80 words.";
 
+// The script's options. check.mjs reads the same ones, so the two can't drift.
+export const OPTIONS = {
+  month: { type: 'string' },
+  questions: { type: 'string', default: join(HERE, 'questions.example.json') },
+  site: { type: 'string', multiple: true, default: [] },
+  all: { type: 'boolean', default: false },
+};
+
 function readOptions(argv) {
-  const { values } = parseArgs({
-    args: argv,
-    options: {
-      month: { type: 'string' },
-      questions: { type: 'string', default: join(HERE, 'questions.example.json') },
-      site: { type: 'string', multiple: true, default: [] },
-      all: { type: 'boolean', default: false },
-    },
-  });
+  const { values } = parseArgs({ args: argv, options: OPTIONS });
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month ?? '')) throw new UserError('Use --month YYYY-MM, e.g. 2026-12.');
   return values;
 }

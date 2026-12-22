@@ -59,8 +59,11 @@ const needsSignIn = (e) => e instanceof SignInRequired || (e instanceof McpToolE
 
 const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url); } };
 
-/** Every active site of every account the operator can see: { id, account, host, name }. */
-async function listSites(call) {
+/**
+ * Every active site of every account the operator can see: { id, account, host, name, url, connection, requiresHttps }.
+ * connection is the listing's wp_connection_status (absent when the person hasn't connected); check.mjs reports both.
+ */
+export async function listSites(call) {
   const accounts = await call('list_accounts', {});
   const ids = (Array.isArray(accounts?.accounts) ? accounts.accounts : []).map((a) => String(a?.account_id ?? a?.id ?? '')).filter(Boolean);
   const sites = [], seen = new Set(), warnings = [];
@@ -73,7 +76,10 @@ async function listSites(call) {
         for (const s of page) {
           if (typeof s?.site_id !== 'string' || (s.status ?? 'active') !== 'active' || seen.has(s.site_id)) continue;
           seen.add(s.site_id);
-          sites.push({ id: s.site_id, account, host: hostOf(s.site_url ?? ''), name: typeof s.display_name === 'string' ? s.display_name : '' });
+          sites.push({
+            id: s.site_id, account, host: hostOf(s.site_url ?? ''), name: typeof s.display_name === 'string' ? s.display_name : '',
+            url: typeof s.site_url === 'string' ? s.site_url.replace(/\/+$/, '') : '', connection: s.wp_connection_status ?? null, requiresHttps: s.requires_https === true,
+          });
         }
         offset += page.length;
         const total = Number(r?.pagination?.total);
@@ -100,7 +106,7 @@ function labelSites(sites) {
 
 const norm = (s) => String(s).trim().toLowerCase();
 
-function pickSite(sites, wanted) {
+export function pickSite(sites, wanted) {
   const w = norm(wanted).replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const hits = sites.filter((s) => norm(s.name) === norm(wanted) || norm(s.host) === w);
   if (hits.length === 1) return hits;
@@ -257,10 +263,13 @@ async function sweep(options, { call, out, err }) {
   return 0;
 }
 
+// The CLI's options. check.mjs reads the same ones, so the two can't drift.
+export const OPTIONS = { report: { type: 'boolean' }, queue: { type: 'boolean' }, site: { type: 'string' }, all: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } };
+
 function readOptions(argv) {
   const { values, positionals } = parseArgs({
     args: argv, allowPositionals: true,
-    options: { report: { type: 'boolean' }, queue: { type: 'boolean' }, site: { type: 'string' }, all: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
+    options: OPTIONS,
   });
   return { ...values, command: positionals[0], extra: positionals.slice(1) };
 }

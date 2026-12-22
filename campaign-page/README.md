@@ -9,7 +9,7 @@ There are two ways in, and each folder works on its own:
 
 Both use the WordPress AI Client on the site's own WP Engine connection. There is no API key to set up.
 
-## What you need
+## Before you start
 
 - A WP Engine site with AI turned on, on WordPress 7.1 or later and PHP 8.1 or later. The AI Client's WP Engine provider comes from the platform.
 - A user who can edit pages (Administrator or Editor).

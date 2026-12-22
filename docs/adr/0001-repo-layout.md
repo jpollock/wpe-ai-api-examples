@@ -254,3 +254,65 @@ A WordPress user installs a plugin by uploading a zip whose top folder is the pl
 - **Run the tests on every push and pull request too.** Worth doing for outside contributions, but a separate decision.
 
 Decisions (maintainer, 2026-12-21): agreed.
+
+## Amendment 6 (2026-12-21, agreed by the maintainer): setup checks and a first example
+Status: Accepted (2026-12-21, maintainer)
+
+### Context
+Every example needs setup before its first run: a credential, a site with its knowledge base turned on, sometimes a Slack app or a browser sign-in. Each example's README describes that setup, but nothing confirms it worked. A missing piece shows up mid-run, after credits may have been spent:
+- A refused or missing API key fails on the first call.
+- A site with no knowledge base stops with "No knowledge base found". A site with two knowledge bases gets the most recently updated one, with a note.
+- In the agency CLI, a site that isn't connected for the person, or that needs HTTPS turned on first, fails on that site only, partway through the list.
+- The example files name fictional `.example` sites, which have no knowledge base behind them.
+
+The root README also lists all seven examples as equals, though their setup ranges from one API key and one site to a plugin on every site plus a per-person sign-in.
+
+### Decision
+1. **A setup check in each Node place folder.** Six folders each get a `check.mjs` and its test:
+   ```
+   ai-api-examples/
+     chatbot-tester/cli/check.mjs            + cli/test/check.test.mjs
+     content-gaps/cli/check.mjs              + cli/test/check.test.mjs
+     content-gaps/server/check.mjs           + server/test/check.test.mjs
+     agency-brain/cli/check.mjs              + cli/test/check.test.mjs
+     slack-answers/slack-bot/check.mjs       + slack-bot/test/check.test.mjs
+     alt-text-sweep/cli/check.mjs            + cli/test/check.test.mjs
+   ```
+   Each runs the way its folder's script runs (`node --env-file=.env check.mjs`, with the same `--site` or `--clients` options), and imports only from its own folder (ADR 0003).
+2. **What a check may do.** It reads; it never writes, creates or deletes anything, and it spends no credits. The calls it may make:
+   - `GET /kb/collections` with the API key. This one call tests the key and the sites' knowledge bases.
+   - For the Slack bot, Slack's `auth.test` with the bot token.
+   - For the alt-text CLI, the read-only MCP tools `list_accounts` and `list_account_sites` with the saved sign-in, the same listing the CLI already does. It never opens a browser: with no saved sign-in, it says to run the CLI once to sign in.
+   No model calls, no sessions, no agents, no abilities that change a site.
+3. **What it checks.** One line per item, each either `OK` or `Fix:` followed by what to do, with the User Portal path or setting name where there is one. Exit 0 when nothing needs fixing, 1 otherwise.
+
+   | Folder | Checks |
+   |---|---|
+   | every folder | Node 22 or later |
+   | the five API key folders | `AI_API_KEY` is set and the API accepts it; each named site has exactly one knowledge base (none: how to turn it on; more than one: which one the script will use) |
+   | `chatbot-tester/cli`, `content-gaps/cli` | the questions file (and instructions file) can be read and has questions; `content-gaps` says when more than 5 sites would need `--all` |
+   | `content-gaps/server` | `SITE_URL` is set; the port is free; the handoff file can be read when it is set |
+   | `agency-brain/cli` | the clients file can be read; each client's site has a knowledge base |
+   | `slack-answers/slack-bot` | `SITE_URL` is set; `SLACK_APP_TOKEN` starts with `xapp-` and `SLACK_BOT_TOKEN` with `xoxb-`; Slack accepts the bot token |
+   | `alt-text-sweep/cli` | there is a saved sign-in; each reachable site, with its state: ready, needs HTTPS first, or not connected for this person |
+
+   A site name ending in `.example` gets its own line: it is a fictional site from the example files, to be replaced with a real one.
+4. **What a check can't confirm**, said in its output and README: that an API key has Full access (only a write proves that), and, for the WordPress connection, that AI is turned on for a site.
+5. **The WordPress plugins get no check script.** They run inside WordPress, where a Node script can't reach. Each plugin README gets a "Before you start" list instead: a WP Engine site with AI turned on, and the minimum WordPress and PHP versions from the plugin header.
+6. **READMEs.**
+   - Each Node folder's README adds a "Check your setup" step, `node --env-file=.env check.mjs`, before its first run command.
+   - The root README adds a **Start here** line pointing at `chatbot-tester/`, the example with the least setup: one API key and one site with its knowledge base turned on.
+   - The root table gains a **Setup** column: what each example needs (credential, sites, and anything else such as a Slack app or a plugin on each site).
+
+### Consequences
+- A new user learns what's missing in one run, before any credits are spent, with the fix on the same line.
+- Six small scripts to keep in step with the scripts they check. Each check's test covers its lines, and a check reads the same options as its script, so a renamed option fails a test.
+- The checks report on setup only. Errors during a real run still come from the run.
+
+### Alternatives considered
+- **A `--check` flag on each existing script.** One file fewer per folder, and the options can't drift. Rejected: `node check.mjs` is easier to find and to say in a README, and a check that can only read is easier to trust as its own file.
+- **One check at the repo root for every example.** Rejected: ADR 0003 makes each folder stand on its own, and someone who copies one folder would lose the check.
+- **A cheap model call to prove the key has Full access.** Rejected: it spends credits, and the check promises not to.
+- **A setup screen in each WordPress plugin.** Out of scope here: it changes plugin code and needs its own decision.
+
+Decisions (maintainer, 2026-12-21): agreed.

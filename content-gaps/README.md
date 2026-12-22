@@ -11,11 +11,31 @@ A monthly script asks each site the questions its visitors ask, through a tempor
 - An API key with **Full access**. Put it in `.env` as `AI_API_KEY`. In the WP Engine User Portal, go to **AI → Gateways & API → API Keys**, select **Create API Key**, choose the **Account** key type and **Full access**, and copy the key. It's shown only once.
 - Node 22 or later. There is nothing to install.
 
-## The monthly run
+## Check your setup
+
+Each folder has a check that only reads: it changes nothing and spends no credits. Run it before the first run.
 
 ```
 cd content-gaps/cli
 cp .env.example .env        # then paste your key after AI_API_KEY=
+node --env-file=.env check.mjs
+```
+
+Then, from there, the server folder:
+
+```
+cd ../server
+cp .env.example .env        # AI_API_KEY, SITE_URL, and HANDOFF_FILE
+node --env-file=.env check.mjs
+```
+
+The CLI check takes the same options as `content-gaps.mjs`. The server check reads the same settings as `server.mjs` and checks that the port is free. Each prints one line per item: `OK`, or `Fix:` with what to do. Neither can tell whether the key has Full access; only a write shows that.
+
+## The monthly run
+
+From `content-gaps/cli`:
+
+```
 node --env-file=.env content-gaps.mjs --month 2026-12
 ```
 
@@ -32,9 +52,9 @@ A model judges each answer, so the counts vary between runs and are estimates. T
 
 The owner page shows the open questions and takes the owner's answer by voice or by typing. It turns the answer into a short page, the owner approves it, and the bot uses it.
 
+From `content-gaps/server`:
+
 ```
-cd content-gaps/server
-cp .env.example .env        # AI_API_KEY, SITE_URL, and HANDOFF_FILE
 node --env-file=.env server.mjs
 ```
 
